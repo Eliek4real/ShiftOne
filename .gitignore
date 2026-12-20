@@ -1,0 +1,29 @@
+# Build and local development
+*.exe
+*.dll
+*.pdb
+*.zip
+*.lnk
+.vs/
+.vscode/
+bin/
+obj/
+artifacts/
+*.user
+*.suo
+Thumbs.db
+.DS_Store
+# Diagnostics, settings and local signing material
+*.csv
+*.log
+*.sensor
+profiles.xml
+wall-watts.txt
+language.txt
+src/*.png
+.env
+.env.*
+*.pfx
+*.pem
+*.key
+*.snk
