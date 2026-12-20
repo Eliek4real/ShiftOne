@@ -1,0 +1,19 @@
+﻿Shift One 3.2   |   Windows x64
+
+Exit previous copies from the tray before opening ShiftOne.exe. Approve the Windows administrator prompt. The first run uses English. Select 中文 in the top right for Simplified Chinese or English to switch back. The choice is saved in %LOCALAPPDATA%\ShiftOne\language.txt independently of power profiles. Finish active diagnostics before changing language. Existing Windows plan names, system messages, shortcuts and earlier test logs may retain their original language.
+
+Power modes
+Select a desktop or gaming laptop profile. Changes take effect immediately and remain after exit. Back returns to the previous plan. Restore returns to the original and removes managed plan copies. Do this before downgrading. To create shortcuts in the selected language, choose Shortcuts after placing the executable in a permanent location.
+Desktop options include Adaptive eco, Office, Quiet office, Low-power idle, Eco download, Download & unpack, High performance and Dual CCD gaming. Download and idle profiles prevent automatic sleep on AC. Switch back when downloads finish. Low-power idle targets 70 W without enforcing a hardware cap.
+The laptop profiles require AC power. Performance requests aggressive CPU boost. Thermal control turns off boost and requests active cooling. OEM firmware may override these policies. Battery settings come from the base plan.
+Try lower Hz temporarily changes the primary display where supported. Confirm within 15 seconds or the app attempts to restore the original mode. Changing plans in this window or exiting normally also attempts restoration. If interrupted, use Windows advanced display settings.
+
+Live monitor
+The CPU sensor uses Libre Hardware Monitor if running and available, otherwise the installed AMD Ryzen Master SDK. GPU readings require NVIDIA NVML. Missing data appears as a dash. CPU plus GPU excludes other components and PSU losses. For wall power, an external meter must supply a positive number of watts in %LOCALAPPDATA%\ShiftOne\wall-watts.txt, refreshed every second. Data older than five seconds is ignored. Do not use the readings as a hard power limit.
+Use Sample to toggle between one and five seconds. Set GPU baseline records a recent average. Compare under a similar load after 15 seconds. Monitoring continues in the tray. Pause to reduce sampling overhead.
+
+Diagnostics
+Follow the selected test instructions. Recover interrupted tests before switching modes. PresentMon tests require RTSS with the expected PresentMon 2.3.1 executable. A/D and mouse tests only process input while the test window has focus.
+
+Build
+Use src\build.ps1 for the administrator build. The preview switch is for UI testing only. Compile LanguageTests.cs with Language.cs and ModeTests.cs with Modes.cs and Language.cs as separate tests.
