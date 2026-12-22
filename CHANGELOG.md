@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.0
+
+- Add opt-in AutoShift app rules, priorities, idle fallback, session recovery and manual override.
+- Add local XML rule import/export, optional pause hotkey and single-instance tray activation.
+- Track sampled wall and component energy separately, with wall cost estimation and CSV export.
+- Add 24 offline checks for automation, configuration and energy.
+
 ## 3.3.0
 
 - Added an optional Start at sign-in toggle to the English and Chinese tray menus.

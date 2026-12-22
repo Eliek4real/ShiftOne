@@ -1,5 +1,17 @@
 # Shift One
 
+## What's new in 4.0
+
+[Windows x64 downloads](https://github.com/Eliek4real/ShiftOne/releases) · **Upgrade:** turn off Start at sign-in in 3.3, exit it, and run 4.0 from a fixed, administrator-protected folder. Re-enable sign-in if needed.
+
+1. Open **AutoShift**, choose a preset, add the game EXE (not its launcher) and check **Enable rules**. Preview matches running apps without switching. The top matching rule wins. Select a row, choose another preset and click **Set mode** to edit it. Save to apply.
+2. After two matching scans, Shift One uses the selected plan. After five seconds without matches it returns to the starting plan, provided it still controls the current plan. An optional idle threshold in minutes uses Quiet office when no applications match. Zero disables idle detection. Input inactivity can include unattended renders, downloads and playback.
+3. Manual changes take priority until the rules clear. Pause from the tray or opt into Ctrl+Alt+F10. Pause retains the current plan and ends that session. Resume starts from the current plan. Closing the application normally tries to return from an active automatic session. After an interruption, review the session in AutoShift.
+4. Optional energy history retains 30 sampled days locally. Use Refresh to update the view or export CSV. Wall and CPU + GPU estimates are separate. Only valid wall intervals and a positive USD/kWh price produce a cost estimate. Monitoring pauses, sleep gaps and unavailable sensors can leave coverage incomplete.
+5. Exported XML contains absolute application paths. Import replaces the editor list, with automation, recording and the hotkey switched off until reselected. Review and save. Local settings and readings are in %LOCALAPPDATA%\ShiftOne. Keep exports private.
+
+Offline checks cover rule logic, configuration validation, energy integration and the existing mode tests. Protected processes may be inaccessible. Verify your own game, AC changes and restart behavior before relying on unattended operation. No performance or savings guarantee.
+
 [简体中文](README.zh-CN.md) · [User guide](docs/guide.en.txt) · [Changes](CHANGELOG.md)
 
 A Windows x64 desktop utility for switching power plans, comparing GPU power draw and restoring the previous configuration. Built with C# and WPF. The interface starts in English and also supports Simplified Chinese.
