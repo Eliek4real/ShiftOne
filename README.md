@@ -1,8 +1,24 @@
 # Shift One
 
+## 5.0.0 · CPU Center and Gaming
+
+[Windows x64 release](https://github.com/Eliek4real/ShiftOne/releases/latest) · .NET Framework 4.8
+
+Disable sign-in launch and exit the old version first. Use a fixed administrator-protected folder and restore sign-in if needed. Stable 4.0 rules and energy history carry over. Transfer preview rules through XML.
+
+- CPU Center shows processor group 0, per-core load and parked thread counts. Intel P/E labels are inferred from Windows efficiency classes. Ambiguous classes are not labeled LP E. AMD L3 groups approximate CCDs. These system readings do not show game affinity.
+- Gaming records manually or via enabled game, CCD or gaming laptop rules. Add the actual game executable in AutoShift, save and enable auto-record in Gaming. Recording is independent of plan switching. After a five-second exit grace period the report is saved. Use manual recording for inaccessible processes. The last 30 summaries and game names stay local. Attach a single-game PresentMon CSV for FPS metrics and export HTML. There is no automatic FPS capture.
+- Optional battery switching requires AutoShift and an available Windows Power saver plan. Reconnecting AC re-evaluates rules. GPU health lists Windows display adapters. Limit controls require compatible NVIDIA GPU 0.
+- **Overview** shows hardware and a 60-second power chart. A dash means no sample. Energy shows 1, 7 and 30 day totals for recorded intervals.
+- **GPU health** reads NVIDIA GPU 0 via System32 NVIDIA SMI. Only lower limits within the reported range are offered. This is a driver setting, not measured power. Restore manually before exiting. Normal exit attempts to restore an unchanged limit, but interruption can leave the limit applied. Reopen GPU health to review it. Do not combine with other GPU tuning tools.
+- **Compare** takes two PresentMon CSV files. Use the same scene, one changed setting and 55–65 seconds per capture. Export a local HTML report. Small differences need repeated trials.
+- **Settings** checks stable GitHub releases only on request and shows a limited local log of error codes.
+
+Validated offline, with local Ryzen and NVIDIA readouts and a short manual session. Intel and battery logic use simulations. Hardware writes, restoration, live games, other GPU vendors and network update checks need device testing.
+
 ## What's new in 4.0
 
-[Windows x64 downloads](https://github.com/Eliek4real/ShiftOne/releases) · **Upgrade:** turn off Start at sign-in in 3.3, exit it, and run 4.0 from a fixed, administrator-protected folder. Re-enable sign-in if needed.
+
 
 1. Open **AutoShift**, choose a preset, add the game EXE (not its launcher) and check **Enable rules**. Preview matches running apps without switching. The top matching rule wins. Select a row, choose another preset and click **Set mode** to edit it. Save to apply.
 2. After two matching scans, Shift One uses the selected plan. After five seconds without matches it returns to the starting plan, provided it still controls the current plan. An optional idle threshold in minutes uses Quiet office when no applications match. Zero disables idle detection. Input inactivity can include unattended renders, downloads and playback.
