@@ -1,5 +1,18 @@
 # Shift One
 
+## 5.0.0 Preview 1
+
+[Releases](https://github.com/Eliek4real/ShiftOne/releases) · Windows x64 / .NET Framework 4.8
+
+Close 4.0 before starting this preview. Leave sign-in launch disabled in the preview to keep the 4.0 task. The preview has separate automation settings and energy history. To reuse rules, export XML from 4.0, then import and review it in AutoShift. Windows power plans and the language preference remain shared.
+
+- **Overview** shows hardware and a 60-second power chart. A dash means no sample. Energy shows 1, 7 and 30 day totals for recorded intervals.
+- **GPU health** reads NVIDIA GPU 0 via System32 NVIDIA SMI. Only lower limits within the reported range are offered. This is a driver setting, not measured power. Restore manually before exiting. Normal exit attempts to restore an unchanged limit, but interruption can leave the limit applied. Reopen GPU health to review it. Do not combine with other GPU tuning tools.
+- **Compare** takes two PresentMon CSV files. Use the same scene, one changed setting and 55–65 seconds per capture. Export a local HTML report. Small differences need repeated trials.
+- **Settings** checks stable GitHub releases only on request and shows a limited local log of error codes.
+
+Preview verification covers offline logic, a local UI preview and read-only hardware detection. GPU writes, automatic restoration on physical hardware, live game testing and online update checks need separate verification. The stable 4.0 guide follows.
+
 ## What's new in 4.0
 
 [Windows x64 downloads](https://github.com/Eliek4real/ShiftOne/releases) · **Upgrade:** turn off Start at sign-in in 3.3, exit it, and run 4.0 from a fixed, administrator-protected folder. Re-enable sign-in if needed.

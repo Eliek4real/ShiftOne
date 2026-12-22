@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.0.0-preview.1
+
+- Add sidebar navigation, overview, hardware detection and energy summaries.
+- Add driver-limited NVIDIA power reductions with explicit confirmation and recovery.
+- Compare two PresentMon captures and export an offline HTML report.
+- Add manual release checks, local error codes and 13 offline checks.
+
 ## 4.0.0
 
 - Add opt-in AutoShift app rules, priorities, idle fallback, session recovery and manual override.
