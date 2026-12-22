@@ -54,3 +54,7 @@ Hardware results vary. The laptop profiles, elevated AMD sensor path and display
 ## License status
 
 No open-source license has been selected for this snapshot.
+
+## Start at sign-in (3.3)
+
+Place the executable in a permanent, administrator-protected folder. Right-click the tray icon and select **Start at sign-in (tray)**. Click again to delete the task. This optional Windows scheduled task runs /tray with elevated rights at sign-in for the registering account. It leaves the power plan unchanged. Disable before moving or deleting the executable.
