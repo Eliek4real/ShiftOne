@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -16,7 +16,7 @@ using Forms=System.Windows.Forms;
 using Drawing=System.Drawing;
 [assembly:AssemblyTitle("Shift One")]
 [assembly:AssemblyProduct("Shift One")]
-[assembly:AssemblyVersion("3.2.0.0")]
+[assembly:AssemblyVersion("3.3.0.0")]
 partial class Hub{
  Window w;
  Forms.NotifyIcon tray;
@@ -78,10 +78,20 @@ partial class Hub{
   foreach(string key in Modes.List)(key=="arena"||key=="thermal"?laptop:pc).DropDownItems.Add(L.T(Modes.Title(key)),null,(a,e)=>Go(key));
   menu.Items.Add(new Forms.ToolStripSeparator());menu.Items.Add(L.T("返回上一个模式"),null,(a,e)=>Go("back"));menu.Items.Add(L.T("恢复原计划"),null,(a,e)=>Go("restore"));
   menu.Items.Add(L.T("退出并保留计划"),null,(a,e)=>w.Close());
+  var startup=new Forms.ToolStripMenuItem();
+  menu.Items.Insert(7,startup);
+  startup.Click+=(sender,ev)=>{
+   try{ startup.Checked=LoginTask.Toggle(); }
+   catch(Exception ex){Error(ex);}
+  };
+  menu.Opening+=(sender,ev)=>{
+   try{startup.Checked=LoginTask.Active();startup.Enabled=true;startup.ToolTipText="";}
+   catch(Exception ex){startup.Enabled=false;startup.Checked=false;startup.ToolTipText=ex.Message;}
+  };
   icon=Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
   tray=new Forms.NotifyIcon{Icon=icon,Visible=true,Text="Shift One",ContextMenuStrip=menu};
-  localizeTray=()=>{menu.Items[0].Text=L.T("打开 Shift One");pc.Text=L.T("台式机 PC");laptop.Text=L.T("游戏笔记本");int aIndex=0,bIndex=0;foreach(string key in Modes.List){var entry=key=="arena"||key=="thermal"?laptop.DropDownItems[bIndex++]:pc.DropDownItems[aIndex++];entry.Text=L.T(Modes.Title(key));}menu.Items[5].Text=L.T("返回上一个模式");menu.Items[6].Text=L.T("恢复原计划");menu.Items[7].Text=L.T("退出并保留计划");};
-  menu.Opening+=(a,e)=>{Sync();laptop.Enabled=Power.OnAC();};
+  localizeTray=()=>{startup.Text=L.Chinese?"开机自启（登录后进入托盘）":"Start at sign-in (tray)";menu.Items[0].Text=L.T("打开 Shift One");pc.Text=L.T("台式机 PC");laptop.Text=L.T("游戏笔记本");int aIndex=0,bIndex=0;foreach(string key in Modes.List){var entry=key=="arena"||key=="thermal"?laptop.DropDownItems[bIndex++]:pc.DropDownItems[aIndex++];entry.Text=L.T(Modes.Title(key));}menu.Items[5].Text=L.T("返回上一个模式");menu.Items[6].Text=L.T("恢复原计划");menu.Items[8].Text=L.T("退出并保留计划");};
+  localizeTray(); menu.Opening+=(a,e)=>{Sync();laptop.Enabled=Power.OnAC();};
   tray.MouseClick+=(a,e)=>{if(e.Button==Forms.MouseButtons.Left){if(busy)Show();else Go("toggle");}};
   w.Closed+=(a,e)=>{timer.Stop();tray.Visible=false;tray.Dispose();menu.Dispose();icon.Dispose();};
  }
@@ -229,7 +239,7 @@ partial class Hub{
 #endif
         try{
             if(!preview)L.Load();
-            if(args.Length>0 && !preview){
+            bool trayOnly=args.Length==1 && args[0]=="/tray"; if(args.Length>0 && !preview && !trayOnly){
                 string op=args[0].TrimStart('/','-').ToLowerInvariant();
                 if(!Modes.List.Concat(new[]{"back","restore","toggle"}).Contains(op))throw new Exception(L.T("可用参数 /eco70、/office、/game、/toggle、/restore"));
                 Toast(Modes.Run(op));return 0;
@@ -247,7 +257,7 @@ partial class Hub{
             if(preview){ui.SetupTray();ui.Page(false,true);ui.w.Loaded+=(a,e)=>{ui.Watch();var stop=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2.7)};stop.Tick+=(b,f)=>{stop.Stop();if(!ui.Btn("Slow").Content.ToString().StartsWith("Sample")||!((ComboBoxItem)ui.choice.Items[0]).Content.ToString().StartsWith("Dual CCD"))throw new Exception("EN controls");ui.Capture(args[1]);ui.Page(false);ui.Capture("home.png");ui.Page(true);ui.Capture("lab.png");ui.Page(false);ui.ChangeLanguage(false);ui.Capture("zh.png");if(!ui.Btn("Slow").Content.ToString().StartsWith("采样")||!((ComboBoxItem)ui.choice.Items[0]).Content.ToString().StartsWith("双 CCD"))throw new Exception("ZH controls");if(!L.Chinese||ui.Btn("Home").Content.ToString()!="电源模式"||ui.menu.Items[2].Text!="台式机 PC")throw new Exception("Chinese switch failed");ui.ChangeLanguage(false);if(L.Chinese||ui.Btn("Home").Content.ToString()!="Power modes"||ui.menu.Items[2].Text!="Desktop PC")throw new Exception("English switch failed");ui.Page(false,true);ui.Btn("Slow").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));if(ui.poll.Interval.TotalSeconds!=5||ui.Btn("Rate").Content==null)throw new Exception("Controls failed");ui.Btn("Cycle").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));ui.Btn("Pause").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));if(!ui.paused)throw new Exception("Pause failed");ui.w.Close();};stop.Start();};ui.w.ShowInTaskbar=false;ui.w.Left=-4000;ui.w.WindowStartupLocation=WindowStartupLocation.Manual;app.Run(ui.w);return 0;}
 #endif
             ui.SetupTray();
-            ui.w.Loaded+=(a,e)=>ui.Watch();app.Run(ui.w);return 0;
+            ui.w.Loaded+=(a,e)=>ui.Watch(); if(trayOnly)app.Run();else app.Run(ui.w);return 0;
         }catch(Exception e){
             if(preview)File.WriteAllText(args[1]+".log",e.ToString());
             else Error(e);return 1;
