@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -77,8 +77,8 @@ partial class Hub{
   poll.Start();Poll();
  }
  async void Poll(){
-  if(reading||paused||closed)return;
-  reading=true;
+  if(reading||paused||closed||(!w.IsVisible&&(!prefs.meter||clock.Elapsed.TotalSeconds<nextSample)))return;
+  if(!w.IsVisible)nextSample=clock.Elapsed.TotalSeconds+5;reading=true;
   try{
    var r=await Task.Run(()=>Cooling.ReadLive());
    if(!closed&&!paused)Present(r);
@@ -87,7 +87,7 @@ partial class Hub{
  }
  static string Watts(double? v){return v.HasValue?v.Value.ToString("F1")+" W":"—";}
  void Present(Cooling.Reading r){
-  history.RemoveAll(x=>r.at-x.at>60);history.Add(r);Energy(r);
+  history.RemoveAll(x=>r.at-x.at>60);history.Add(r);Record4(r);Energy(r);
   RenderValues(r);
  }
  void RenderValues(Cooling.Reading r){

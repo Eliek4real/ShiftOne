@@ -14,9 +14,10 @@ using System.Windows.Threading;
 using System.Diagnostics;
 using Forms=System.Windows.Forms;
 using Drawing=System.Drawing;
+[assembly:System.Runtime.CompilerServices.InternalsVisibleTo("AutoTests")]
 [assembly:AssemblyTitle("Shift One")]
 [assembly:AssemblyProduct("Shift One")]
-[assembly:AssemblyVersion("3.3.0.0")]
+[assembly:AssemblyVersion("4.0.0.0")]
 partial class Hub{
  Window w;
  Forms.NotifyIcon tray;
@@ -65,7 +66,7 @@ partial class Hub{
  void Go(string action){
   if(busy){Txt("Note",L.T("请先结束测试，再切换模式。"));return;}
   Reset();try{
-   if(Hertz.Active)UndoRate();string msg=Modes.Run(action);Sync();Txt("Note",msg);Poll();
+   if(Hertz.Active)UndoRate();string msg=Modes.Run(action);Manual4();Sync();Txt("Note",msg);Poll();
    if(!w.IsVisible&&tray!=null)tray.ShowBalloonTip(1400,"Shift One",msg,Forms.ToolTipIcon.Info);
   }catch(Exception e){Sync();Error(e);}
  }
@@ -90,7 +91,7 @@ partial class Hub{
   };
   icon=Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
   tray=new Forms.NotifyIcon{Icon=icon,Visible=true,Text="Shift One",ContextMenuStrip=menu};
-  localizeTray=()=>{startup.Text=L.Chinese?"开机自启（登录后进入托盘）":"Start at sign-in (tray)";menu.Items[0].Text=L.T("打开 Shift One");pc.Text=L.T("台式机 PC");laptop.Text=L.T("游戏笔记本");int aIndex=0,bIndex=0;foreach(string key in Modes.List){var entry=key=="arena"||key=="thermal"?laptop.DropDownItems[bIndex++]:pc.DropDownItems[aIndex++];entry.Text=L.T(Modes.Title(key));}menu.Items[5].Text=L.T("返回上一个模式");menu.Items[6].Text=L.T("恢复原计划");menu.Items[8].Text=L.T("退出并保留计划");};
+  localizeTray=()=>{startup.Text=L.Chinese?"开机自启（登录后进入托盘）":"Start at sign-in (tray)";menu.Items[0].Text=L.T("打开 Shift One");pc.Text=L.T("台式机 PC");laptop.Text=L.T("游戏笔记本");int aIndex=0,bIndex=0;foreach(string key in Modes.List){var entry=key=="arena"||key=="thermal"?laptop.DropDownItems[bIndex++]:pc.DropDownItems[aIndex++];entry.Text=L.T(Modes.Title(key));}menu.Items[5].Text=L.T("返回上一个模式");menu.Items[6].Text=L.T("恢复原计划");menu.Items[menu.Items.Count-1].Text=Tx("Exit Shift One","退出 Shift One");};
   localizeTray(); menu.Opening+=(a,e)=>{Sync();laptop.Enabled=Power.OnAC();};
   tray.MouseClick+=(a,e)=>{if(e.Button==Forms.MouseButtons.Left){if(busy)Show();else Go("toggle");}};
   w.Closed+=(a,e)=>{timer.Stop();tray.Visible=false;tray.Dispose();menu.Dispose();icon.Dispose();};
@@ -244,6 +245,7 @@ partial class Hub{
                 if(!Modes.List.Concat(new[]{"back","restore","toggle"}).Contains(op))throw new Exception(L.T("可用参数 /eco70、/office、/game、/toggle、/restore"));
                 Toast(Modes.Run(op));return 0;
             }
+            if(!preview&&!First4(trayOnly))return 0;
             var app=new Application();
             #if PREVIEW
 
@@ -254,10 +256,10 @@ partial class Hub{
 #endif
             ui.Load();
 #if PREVIEW
-            if(preview){ui.SetupTray();ui.Page(false,true);ui.w.Loaded+=(a,e)=>{ui.Watch();var stop=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2.7)};stop.Tick+=(b,f)=>{stop.Stop();if(!ui.Btn("Slow").Content.ToString().StartsWith("Sample")||!((ComboBoxItem)ui.choice.Items[0]).Content.ToString().StartsWith("Dual CCD"))throw new Exception("EN controls");ui.Capture(args[1]);ui.Page(false);ui.Capture("home.png");ui.Page(true);ui.Capture("lab.png");ui.Page(false);ui.ChangeLanguage(false);ui.Capture("zh.png");if(!ui.Btn("Slow").Content.ToString().StartsWith("采样")||!((ComboBoxItem)ui.choice.Items[0]).Content.ToString().StartsWith("双 CCD"))throw new Exception("ZH controls");if(!L.Chinese||ui.Btn("Home").Content.ToString()!="电源模式"||ui.menu.Items[2].Text!="台式机 PC")throw new Exception("Chinese switch failed");ui.ChangeLanguage(false);if(L.Chinese||ui.Btn("Home").Content.ToString()!="Power modes"||ui.menu.Items[2].Text!="Desktop PC")throw new Exception("English switch failed");ui.Page(false,true);ui.Btn("Slow").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));if(ui.poll.Interval.TotalSeconds!=5||ui.Btn("Rate").Content==null)throw new Exception("Controls failed");ui.Btn("Cycle").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));ui.Btn("Pause").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));if(!ui.paused)throw new Exception("Pause failed");ui.w.Close();};stop.Start();};ui.w.ShowInTaskbar=false;ui.w.Left=-4000;ui.w.WindowStartupLocation=WindowStartupLocation.Manual;app.Run(ui.w);return 0;}
+            if(preview){ui.SetupTray();ui.Page(false,true);ui.w.Loaded+=(a,e)=>{ui.Watch();var stop=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2.7)};stop.Tick+=(b,f)=>{stop.Stop();if(!ui.Btn("Slow").Content.ToString().StartsWith("Sample")||!((ComboBoxItem)ui.choice.Items[0]).Content.ToString().StartsWith("Dual CCD"))throw new Exception("EN controls");ui.Capture(args[1]);ui.Page(false);ui.Capture("home.png");ui.previewPanel=true;ui.Panel4();ui.Page(true);ui.Capture("lab.png");ui.Page(false);ui.ChangeLanguage(false);ui.Capture("zh.png");ui.Panel4();if(!ui.Btn("Slow").Content.ToString().StartsWith("采样")||!((ComboBoxItem)ui.choice.Items[0]).Content.ToString().StartsWith("双 CCD"))throw new Exception("ZH controls");if(!L.Chinese||ui.Btn("Home").Content.ToString()!="电源模式"||ui.menu.Items[2].Text!="台式机 PC")throw new Exception("Chinese switch failed");ui.ChangeLanguage(false);if(L.Chinese||ui.Btn("Home").Content.ToString()!="Power modes"||ui.menu.Items[2].Text!="Desktop PC")throw new Exception("English switch failed");ui.Page(false,true);ui.Btn("Slow").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));if(ui.poll.Interval.TotalSeconds!=5||ui.Btn("Rate").Content==null)throw new Exception("Controls failed");ui.Btn("Cycle").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));ui.Btn("Pause").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));if(!ui.paused)throw new Exception("Pause failed");ui.w.Close();};stop.Start();};ui.w.ShowInTaskbar=false;ui.w.Left=-4000;ui.w.WindowStartupLocation=WindowStartupLocation.Manual;app.Run(ui.w);return 0;}
 #endif
             ui.SetupTray();
-            ui.w.Loaded+=(a,e)=>ui.Watch(); if(trayOnly)app.Run();else app.Run(ui.w);return 0;
+            ui.Start4(); ui.w.Loaded+=(a,e)=>ui.Watch(); if(trayOnly)app.Run();else app.Run(ui.w);return 0;
         }catch(Exception e){
             if(preview)File.WriteAllText(args[1]+".log",e.ToString());
             else Error(e);return 1;
