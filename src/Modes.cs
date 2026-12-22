@@ -98,7 +98,7 @@ class Modes {
   else{
    Title(op);
    if((op=="arena"||op=="thermal")&&!Power.OnAC())throw new Exception(L.T("请先连接电源，再启用游戏本模式。"));
-   if(op=="ccd"&&(Power.Read(Power.High,Power.ParkMin)!=100||Probe.Cache().Count!=2))throw new Exception(L.T("当前核心停放设置或双 CCD 配置不适用。"));
+   if(op=="ccd"&&((Environment.GetEnvironmentVariable("PROCESSOR_IDENTIFIER")??"").IndexOf("Intel",StringComparison.OrdinalIgnoreCase)>=0||Power.Read(Power.High,Power.ParkMin)!=100||Probe.Cache().Count!=2))throw new Exception(L.T("当前核心停放设置或双 CCD 配置不适用。"));
    if(!ids.TryGetValue(op,out target)||!available.Contains(target)){
     var source=(op=="office"||op=="quiet"||op=="eco70")&&available.Contains(Power.Saver)?Power.Saver:Power.High;
     if(op=="night"||op=="steam")source=old;

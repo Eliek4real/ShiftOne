@@ -21,7 +21,7 @@ public partial class Cooling {
  [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx([In,Out]ulong[] data);
  static long lastIdle,lastTotal;
  public class Reading {
-  public double? gpu,wall,package; public string source; public double? Sum { get{return package+gpu;} }
+  public uint? use52;public double? gpu,wall,package; public string source; public double? Sum { get{return package+gpu;} }
   public string temp="—",fan="—",cpu="—",ram="—";
   public double at;
   public string Stamp; public string extra=L.T("NVIDIA 数据不可用");
@@ -43,8 +43,8 @@ public partial class Cooling {
      if(nvmlDeviceGetPowerUsage(d,out x)==0)r.gpu=x/1000.0;
      if(nvmlDeviceGetTemperature(d,0,out x)==0)r.temp=x+" °C";
      if(nvmlDeviceGetFanSpeed(d,out x)==0)r.fan=x+"%";
-     ulong rates;
-     r.extra=(nvmlDeviceGetPowerState(d,out x)==0?"P"+x:"—")+(nvmlDeviceGetClockInfo(d,2,out x)==0?L.T("    显存 ")+x+" MHz":"")+(nvmlDeviceGetUtilizationRates(d,out rates)==0?L.T("    负载 ")+(uint)rates+"%":"");
+     ulong rates;if(nvmlDeviceGetUtilizationRates(d,out rates)==0)r.use52=(uint)rates;
+     r.extra=(nvmlDeviceGetPowerState(d,out x)==0?"P"+x:"—")+(nvmlDeviceGetClockInfo(d,2,out x)==0?L.T("    显存 ")+x+" MHz":"")+(r.use52.HasValue?L.T("    负载 ")+(uint)rates+"%":"");
     }
    }finally{nvmlShutdown();}
   }catch{}
@@ -77,7 +77,7 @@ partial class Hub{
   poll.Start();Poll();
  }
  async void Poll(){
-  if(reading||paused||closed||(!w.IsVisible&&(!prefs.meter||clock.Elapsed.TotalSeconds<nextSample)))return;
+  if(reading||paused||closed||(!w.IsVisible&&((!prefs.meter&&!GameRecording)||clock.Elapsed.TotalSeconds<nextSample)))return;
   if(!w.IsVisible)nextSample=clock.Elapsed.TotalSeconds+5;reading=true;
   try{
    var r=await Task.Run(()=>Cooling.ReadLive());
@@ -87,7 +87,7 @@ partial class Hub{
  }
  static string Watts(double? v){return v.HasValue?v.Value.ToString("F1")+" W":"—";}
  void Present(Cooling.Reading r){
-  history.RemoveAll(x=>r.at-x.at>60);history.Add(r);Record4(r);Energy(r);
+  history.RemoveAll(x=>r.at-x.at>60);history.Add(r);Plot5();Record4(r);RecordGame(r);Energy(r);
   RenderValues(r);
  }
  void RenderValues(Cooling.Reading r){

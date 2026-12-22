@@ -130,7 +130,7 @@ partial class Hub {
   }return result;
  }
  static int session=Process.GetCurrentProcess().SessionId;
- void Status4(string s){state=s;if(updatePanel!=null)updatePanel();}
+ void Status4(string s){state=s;AutoLabel5();if(updatePanel!=null)updatePanel();}
  void Clear4(bool manual){round.Clear(manual);if(!pending&&File.Exists(journal))File.Delete(journal);}
  void Manual4(){revision++;if(prefs.enabled&&!pending&&!suspended){Clear4(true);Status4(Tx("Manual override","手动接管"));}}
  void Return4(){
@@ -146,12 +146,13 @@ partial class Hub {
   }finally{Modes.Leave(gate);}
  }
  void Failure4(Exception ex){
-  suspended=true;pending=File.Exists(journal);Status4(ex.Message);Txt("Note",state);
+  Reports5.Log(ex);suspended=true;pending=File.Exists(journal);Status4(ex.Message);Txt("Note",state);
   if(tray!=null&&!ending)tray.ShowBalloonTip(4000,"AutoShift",state,Forms.ToolTipIcon.Warning);
  }
  void Apply4(string op,Guid current){
   var gate=Modes.Enter();try{
    if(Power.Current()!=current){Manual4();return;}
+   if(op=="battery"){Battery52(current);return;}
    if(round.origin==Guid.Empty)round.origin=current;
    if(Modes.Load().Key(current)!=op){
     Pref.Put(journal,new XElement("session",new XAttribute("origin",round.origin),new XAttribute("last",current)));
@@ -176,9 +177,10 @@ partial class Hub {
    if(rev!=revision||Blocked4()||Modes.Interrupted())return;
    bool ac=Power.OnAC();
    string mode=Round.Pick(prefs.rules,running,Idle(prefs.idle),ac);
+   mode=Priority52(mode,battery52,Forms.SystemInformation.PowerStatus.PowerLineStatus==Forms.PowerLineStatus.Offline);
    Guid id=Power.Current();
    if(round.origin!=Guid.Empty&&round.last!=id){Manual4();}
-   if(!ac&&(applied=="thermal"||applied=="arena")&&round.origin!=Guid.Empty){Return4();applied=null;}
+   if(mode!="battery"&&!ac&&(applied=="thermal"||applied=="arena")&&round.origin!=Guid.Empty){Return4();applied=null;}
    if(mode=="blocked"&&!round.hold){Status4(Tx("AC power required","需要接通电源"));return;}
    bool held=round.hold;
    var op=round.Decide(mode,id,clock.Elapsed.TotalSeconds);
@@ -232,12 +234,12 @@ partial class Hub {
   pending=File.Exists(journal);
   try{if(File.Exists(Pref.Config))prefs=Pref.Load(Pref.Config);Keys4();ledger.Load();}
   catch(Exception ex){Failure4(ex);}
-  if(pending){Status4(Tx("Review interrupted session in AutoShift","请在 AutoShift 处理中断记录"));tray.ShowBalloonTip(4000,"AutoShift",state,Forms.ToolTipIcon.Warning);}
-  beat.Tick+=(a,e)=>{if(wake!=null&&wake.WaitOne(0)){if(panel!=null)panel.Activate();else Show();}Tick4();if(prefs.meter&&!w.IsVisible&&!paused&&clock.Elapsed.TotalSeconds>=nextSample){Poll();}};
+  AutoLabel5();if(pending){Status4(Tx("Review interrupted session in AutoShift","请在 AutoShift 处理中断记录"));tray.ShowBalloonTip(4000,"AutoShift",state,Forms.ToolTipIcon.Warning);}
+  beat.Tick+=(a,e)=>{if(wake!=null&&wake.WaitOne(0)){if(panel!=null)panel.Activate();else Show();}Tick4();if((prefs.meter||GameRecording)&&!w.IsVisible&&!paused&&clock.Elapsed.TotalSeconds>=nextSample){Poll();}};
   beat.Start();
   w.Closing+=(a,e)=>{
    if(e.Cancel)return;
-   ending=true;beat.Stop();
+   ending=true;beat.Stop();EndGame(false);
    try{Return4();if(prefs.meter)ledger.Save();}catch(Exception ex){MessageBox.Show(ex.Message,"Shift One");}
    if(registered)UnregisterHotKey(hwnd,404);
   };
@@ -255,7 +257,7 @@ partial class Hub {
  Window panel;
  void Panel4(){
   if(panel!=null){panel.Activate();return;}
-  var win=new Window{Title="Shift One 4.0   /   AutoShift",Owner=w,Width=Math.Min(875,SystemParameters.WorkArea.Width),Height=Math.Min(682,SystemParameters.WorkArea.Height),WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Tone("#101924"),Foreground=Brushes.White,FontFamily=w.FontFamily};
+  var win=new Window{Title="Shift One 5.0   /   AutoShift",Owner=w,Width=Math.Min(875,SystemParameters.WorkArea.Width),Height=Math.Min(682,SystemParameters.WorkArea.Height),WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Tone("#101924"),Foreground=Brushes.White,FontFamily=w.FontFamily};
   panel=win;
   var stack=new StackPanel{Margin=new Thickness(24,16,24,18)};
   win.Content=new ScrollViewer{Background=win.Background,Content=stack,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
@@ -322,14 +324,14 @@ partial class Hub {
    var next=collect();revision++;
    if(!next.enabled&&prefs.enabled){Return4();Clear4(false);suspended=false;}
    if(prefs.meter&&!next.meter)ledger.Save();
-   next.Save(Pref.Config);prefs=next;if(!suspended&&!round.hold&&round.origin==Guid.Empty)state="";Keys4();ledger.Reset();win.Close();
+   next.Save(Pref.Config);generation++;prefs=next;if(!suspended&&!round.hold&&round.origin==Guid.Empty)state="";Keys4();ledger.Reset();win.Close();
   });save.Background=Tone("#066B68");
   btn(bottom,Tx("Import XML","导入 XML"),()=>{var f=new Microsoft.Win32.OpenFileDialog{Filter="Profile|*.xml"};if(f.ShowDialog(win)!=true)return;
    var p=Pref.Load(f.FileName);rules=p.rules;refresh(0);idle.Text=p.idle.ToString();price.Text=p.rate.ToString();on.IsChecked=keys.IsChecked=met.IsChecked=false;});
   btn(bottom,Tx("Export XML","导出 XML"),()=>{var f=new Microsoft.Win32.SaveFileDialog{Filter="Profile|*.xml",FileName="ShiftOne-Rules.xml"};if(f.ShowDialog(win)==true)collect().Save(f.FileName);});
   btn(bottom,Tx("Cancel","取消"),()=>win.Close());
   updatePanel=()=>{status.Text=pending?Tx("Review interrupted session","请处理中断记录"):!prefs.enabled?Tx("Rules off","规则已关闭"):state==""?Tx("Waiting","等待匹配"):state;pause.Content=suspended?Tx("Resume","继续"):Tx("Pause","暂停");pause.IsEnabled=prefs.enabled&&!pending;recover.Visibility=pending?Visibility.Visible:Visibility.Collapsed;};
-  updatePanel();win.Closed+=(a,e)=>{panel=null;updatePanel=null;};
+  updatePanel();win.Closed+=(a,e)=>{panel=null;updatePanel=null;AutoLabel5();};
 #if PREVIEW
   if(previewPanel)win.Loaded+=(a,e)=>{win.Dispatcher.BeginInvoke(new Action(()=>{
    var content=(FrameworkElement)win.Content;content.UpdateLayout();
