@@ -44,7 +44,7 @@ partial class Hub {
  void ChangeLanguage(bool persist){
   if(busy)return;
   if(persist)L.Save(!L.Chinese);else L.Chinese=!L.Chinese;
-  Labels();
+  Labels();Labels5();if(current5.EndsWith("5"))Open5(current5);else
   Page(Get<Grid>("Tests").Visibility==Visibility.Visible,Get<Grid>("Monitor").Visibility==Visibility.Visible);
   Selection();UpdateRate();Sync();
   if(intro){output.Clear();Intro();}

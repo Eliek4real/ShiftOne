@@ -87,7 +87,7 @@ partial class Hub{
  }
  static string Watts(double? v){return v.HasValue?v.Value.ToString("F1")+" W":"—";}
  void Present(Cooling.Reading r){
-  history.RemoveAll(x=>r.at-x.at>60);history.Add(r);Record4(r);Energy(r);
+  history.RemoveAll(x=>r.at-x.at>60);history.Add(r);Plot5();Record4(r);Energy(r);
   RenderValues(r);
  }
  void RenderValues(Cooling.Reading r){

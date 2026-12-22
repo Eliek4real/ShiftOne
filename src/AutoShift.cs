@@ -27,7 +27,7 @@ class Pref {
  public int idle;
  public double rate;
  public static string Dir{get{return Path.Combine(Modes.Root,"ShiftOne");}}
- public static string Config{get{return Path.Combine(Dir,"auto4.xml");}}
+ public static string Config{get{return Path.Combine(Dir,"auto5-preview.xml");}}
  public static void Put(string file,XElement x){
   Directory.CreateDirectory(Path.GetDirectoryName(file));
   string tmp=file+"."+Guid.NewGuid().ToString("N");
@@ -82,7 +82,7 @@ class Round {
 class Ledger {
  public SortedDictionary<string,double[]> days=new SortedDictionary<string,double[]>();
  DateTime stamp;double? wall,sum;int ticks;
- string file=Path.Combine(Pref.Dir,"energy4.xml");
+ string file=Path.Combine(Pref.Dir,"energy5-preview.xml");
  public void Load(){if(File.Exists(file))foreach(var x in Pref.Read(file).Elements("day"))
  days[(string)x.Attribute("date")]=new[]{"wall","parts","ws","ps"}.Select(k=>(double)x.Attribute(k)).ToArray();}
  public void Reset(){stamp=DateTime.MinValue;}
@@ -102,7 +102,7 @@ class Ledger {
 partial class Hub {
  static string Tx(string en,string zh){return L.Chinese?zh:en;}
  Pref prefs=new Pref();Round round=new Round();Ledger ledger=new Ledger();
- string journal=Path.Combine(Pref.Dir,"session4.xml"),state="";
+ string journal=Path.Combine(Pref.Dir,"session5-preview.xml"),state="";
  bool suspended,scanning,ending,pending;
  int revision;
  DispatcherTimer beat=new DispatcherTimer{Interval=TimeSpan.FromSeconds(1)};
@@ -130,7 +130,7 @@ partial class Hub {
   }return result;
  }
  static int session=Process.GetCurrentProcess().SessionId;
- void Status4(string s){state=s;if(updatePanel!=null)updatePanel();}
+ void Status4(string s){state=s;AutoLabel5();if(updatePanel!=null)updatePanel();}
  void Clear4(bool manual){round.Clear(manual);if(!pending&&File.Exists(journal))File.Delete(journal);}
  void Manual4(){revision++;if(prefs.enabled&&!pending&&!suspended){Clear4(true);Status4(Tx("Manual override","手动接管"));}}
  void Return4(){
@@ -146,7 +146,7 @@ partial class Hub {
   }finally{Modes.Leave(gate);}
  }
  void Failure4(Exception ex){
-  suspended=true;pending=File.Exists(journal);Status4(ex.Message);Txt("Note",state);
+  Reports5.Log(ex);suspended=true;pending=File.Exists(journal);Status4(ex.Message);Txt("Note",state);
   if(tray!=null&&!ending)tray.ShowBalloonTip(4000,"AutoShift",state,Forms.ToolTipIcon.Warning);
  }
  void Apply4(string op,Guid current){
@@ -232,7 +232,7 @@ partial class Hub {
   pending=File.Exists(journal);
   try{if(File.Exists(Pref.Config))prefs=Pref.Load(Pref.Config);Keys4();ledger.Load();}
   catch(Exception ex){Failure4(ex);}
-  if(pending){Status4(Tx("Review interrupted session in AutoShift","请在 AutoShift 处理中断记录"));tray.ShowBalloonTip(4000,"AutoShift",state,Forms.ToolTipIcon.Warning);}
+  AutoLabel5();if(pending){Status4(Tx("Review interrupted session in AutoShift","请在 AutoShift 处理中断记录"));tray.ShowBalloonTip(4000,"AutoShift",state,Forms.ToolTipIcon.Warning);}
   beat.Tick+=(a,e)=>{if(wake!=null&&wake.WaitOne(0)){if(panel!=null)panel.Activate();else Show();}Tick4();if(prefs.meter&&!w.IsVisible&&!paused&&clock.Elapsed.TotalSeconds>=nextSample){Poll();}};
   beat.Start();
   w.Closing+=(a,e)=>{
@@ -255,7 +255,7 @@ partial class Hub {
  Window panel;
  void Panel4(){
   if(panel!=null){panel.Activate();return;}
-  var win=new Window{Title="Shift One 4.0   /   AutoShift",Owner=w,Width=Math.Min(875,SystemParameters.WorkArea.Width),Height=Math.Min(682,SystemParameters.WorkArea.Height),WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Tone("#101924"),Foreground=Brushes.White,FontFamily=w.FontFamily};
+  var win=new Window{Title="Shift One 5.0   /   AutoShift",Owner=w,Width=Math.Min(875,SystemParameters.WorkArea.Width),Height=Math.Min(682,SystemParameters.WorkArea.Height),WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Tone("#101924"),Foreground=Brushes.White,FontFamily=w.FontFamily};
   panel=win;
   var stack=new StackPanel{Margin=new Thickness(24,16,24,18)};
   win.Content=new ScrollViewer{Background=win.Background,Content=stack,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
@@ -329,7 +329,7 @@ partial class Hub {
   btn(bottom,Tx("Export XML","导出 XML"),()=>{var f=new Microsoft.Win32.SaveFileDialog{Filter="Profile|*.xml",FileName="ShiftOne-Rules.xml"};if(f.ShowDialog(win)==true)collect().Save(f.FileName);});
   btn(bottom,Tx("Cancel","取消"),()=>win.Close());
   updatePanel=()=>{status.Text=pending?Tx("Review interrupted session","请处理中断记录"):!prefs.enabled?Tx("Rules off","规则已关闭"):state==""?Tx("Waiting","等待匹配"):state;pause.Content=suspended?Tx("Resume","继续"):Tx("Pause","暂停");pause.IsEnabled=prefs.enabled&&!pending;recover.Visibility=pending?Visibility.Visible:Visibility.Collapsed;};
-  updatePanel();win.Closed+=(a,e)=>{panel=null;updatePanel=null;};
+  updatePanel();win.Closed+=(a,e)=>{panel=null;updatePanel=null;AutoLabel5();};
 #if PREVIEW
   if(previewPanel)win.Loaded+=(a,e)=>{win.Dispatcher.BeginInvoke(new Action(()=>{
    var content=(FrameworkElement)win.Content;content.UpdateLayout();

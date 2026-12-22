@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="1024" Height="724" Title="Shift One 4.0" WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanMinimize" Background="#0E141D" Foreground="#F0F5FA" FontFamily="Microsoft YaHei UI" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="1216" Height="724" Title="Shift One 5.0 Preview" WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanMinimize" Background="#0E141D" Foreground="#F0F5FA" FontFamily="Microsoft YaHei UI" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
 <Window.Resources>
 <Style TargetType="Button">
 <Setter Property="Cursor" Value="Hand"/><Setter Property="Background" Value="#202C39"/><Setter Property="Foreground" Value="#EAF2FC"/><Setter Property="BorderBrush" Value="#303F4E"/><Setter Property="BorderThickness" Value="1"/><Setter Property="FontSize" Value="13"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
@@ -7,16 +7,18 @@
 </ControlTemplate></Setter.Value></Setter></Style>
 <Style x:Key="sub" TargetType="TextBlock"><Setter Property="Foreground" Value="#A0B3C6"/><Setter Property="FontSize" Value="12.5"/></Style>
 </Window.Resources>
-<Viewbox><Border Width="1024" Height="724" BorderBrush="#2D3A4A" BorderThickness="1" Background="#0E141D"><Grid Margin="24,0">
+<Viewbox><Border Width="1216" Height="724" BorderBrush="#2D3A4A" BorderThickness="1" Background="#0E141D"><Grid><Border HorizontalAlignment="Left" Width="190" Background="#151D29"><Grid Margin="14,0"><StackPanel><StackPanel Orientation="Horizontal" Height="74"><Border Background="#D33355" Width="33" Height="33" CornerRadius="9"><Path Fill="White" Data="M10,0 H21 L13,10 H20 L3,26 L8,14 H1Z" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="Shift One" FontFamily="Segoe UI" FontWeight="Bold" FontSize="22" VerticalAlignment="Center" Margin="10,0,0,0"/></StackPanel><TextBlock Name="Group5" Foreground="#90A6BD" Margin="14,23,0,12" FontSize="12"/><Button Name="Dash5" Background="Transparent" HorizontalContentAlignment="Left" Margin="0,3" Padding="14,0" Height="44" BorderThickness="0" FontSize="14">Dash5</Button>
+<Button Name="Home" Background="Transparent" HorizontalContentAlignment="Left" Margin="0,3" Padding="14,0" Height="44" BorderThickness="0" FontSize="14">电源模式</Button>
+<Button Name="Live" Background="Transparent" HorizontalContentAlignment="Left" Margin="0,3" Padding="14,0" Height="44" BorderThickness="0" FontSize="14">实时监测</Button>
+<Button Name="Auto4" Background="Transparent" HorizontalContentAlignment="Left" Margin="0,3" Padding="14,0" Height="44" BorderThickness="0" FontSize="14">AutoShift</Button>
+<Button Name="Energy5" Background="Transparent" HorizontalContentAlignment="Left" Margin="0,3" Padding="14,0" Height="44" BorderThickness="0" FontSize="14">Energy5</Button>
+<Button Name="Device5" Background="Transparent" HorizontalContentAlignment="Left" Margin="0,3" Padding="14,0" Height="44" BorderThickness="0" FontSize="14">Device5</Button>
+<Button Name="Compare5" Background="Transparent" HorizontalContentAlignment="Left" Margin="0,3" Padding="14,0" Height="44" BorderThickness="0" FontSize="14">Compare5</Button>
+<Button Name="Lab" Background="Transparent" HorizontalContentAlignment="Left" Margin="0,3" Padding="14,0" Height="44" BorderThickness="0" FontSize="14">性能诊断</Button>
+<Button Name="Setup5" Background="Transparent" HorizontalContentAlignment="Left" Margin="0,3" Padding="14,0" Height="44" BorderThickness="0" FontSize="14">Setup5</Button></StackPanel><StackPanel VerticalAlignment="Bottom" Margin="12,0,0,24"><TextBlock Text="5.0   /   PREVIEW 1" FontWeight="Bold" Foreground="#FF829D"/><TextBlock Name="Footer5" Margin="0,5,0,0" Foreground="#91A5BC" FontSize="11"/></StackPanel></Grid></Border><Grid Margin="216,0,24,0">
 <Grid.RowDefinitions><RowDefinition Height="72"/><RowDefinition Height="108"/><RowDefinition Height="*"/><RowDefinition Height="48"/></Grid.RowDefinitions>
 <Grid Name="Head" Background="Transparent">
-<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-<Border Background="#1C3C53" CornerRadius="8" Width="33" Height="33"><Path Fill="#89CEFA" Data="M10,0 H21 L13,10 H20 L3,26 L8,14 H1Z" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-<TextBlock Text="Shift One" FontSize="22" FontWeight="SemiBold" FontFamily="Segoe UI" VerticalAlignment="Center" Margin="10,0,8,0"/>
-<TextBlock Text="4.0" FontSize="13" VerticalAlignment="Center" Foreground="#95A9BF"/></StackPanel>
-<StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="-76,0,0,0" VerticalAlignment="Center" Height="37">
-<Button Name="Home" Width="99" BorderThickness="0" FontSize="12">电源模式</Button><Button Name="Live" Width="99" BorderThickness="0" FontSize="12">实时监测</Button><Button Name="Lab" Width="99" BorderThickness="0" FontSize="12">性能诊断</Button><Button Name="Auto4" Width="89" FontSize="13" Background="#10514F">AutoShift</Button></StackPanel>
-<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Height="32">
+<TextBlock Name="Heading5" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Height="32">
 <Button Name="Language" Width="78" Margin="0,0,14,0" FontSize="13" ToolTip="Switch language / 切换语言">中文</Button><Path Stroke="#96B0CA" StrokeThickness="1.5" VerticalAlignment="Center" Data="M8 1L15 4V9 Q15 14 8 18 Q1 14 1 9 V4Z M5 9L7 11L11 7"/>
 <TextBlock Name="Privilege" Style="{StaticResource sub}" Margin="6,0,19,0" VerticalAlignment="Center"/>
 <Button Name="HideBtn" Width="36" Background="Transparent" BorderThickness="0" ToolTip="最小化到托盘">─</Button><Button Name="CloseBtn" Width="36" Background="Transparent" BorderThickness="0" ToolTip="退出并保留计划">✕</Button></StackPanel></Grid>
@@ -68,5 +70,5 @@
 <Border Grid.Row="3" Background="#16212E" CornerRadius="10" Padding="12"><TextBox Name="Log" TextWrapping="Wrap" FontSize="13" IsReadOnly="True" VerticalScrollBarVisibility="Auto" Background="Transparent" Foreground="#D3DDEA" BorderThickness="0"/></Border>
 <StackPanel Orientation="Horizontal" Grid.Row="4"><Button Name="Results" Padding="10,6" Foreground="#D9E7F2">打开所选测试的结果目录</Button><Button Name="Recover" Margin="10,0,0,0" Padding="15,6" Foreground="#D9E7F2">恢复中断的测试</Button></StackPanel>
 </Grid>
-<Border Grid.Row="3" Margin="0,9,0,0" BorderThickness="0,1,0,0" BorderBrush="#26303E"><TextBlock Name="Note" Style="{StaticResource sub}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></Border></Grid></Border></Viewbox></Window>
+<ScrollViewer Grid.Row="2" Margin="0,15,0,0" Name="Surface5" VerticalScrollBarVisibility="Auto"><StackPanel Name="Body5"/></ScrollViewer><Border Grid.Row="3" Margin="0,9,0,0" BorderThickness="0,1,0,0" BorderBrush="#26303E"><TextBlock Name="Note" Style="{StaticResource sub}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></Border></Grid></Grid></Border></Viewbox></Window>
 

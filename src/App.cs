@@ -15,9 +15,11 @@ using System.Diagnostics;
 using Forms=System.Windows.Forms;
 using Drawing=System.Drawing;
 [assembly:System.Runtime.CompilerServices.InternalsVisibleTo("AutoTests")]
+[assembly:System.Runtime.CompilerServices.InternalsVisibleTo("StudioTests")]
+[assembly:AssemblyInformationalVersion("5.0.0-preview.1")]
 [assembly:AssemblyTitle("Shift One")]
 [assembly:AssemblyProduct("Shift One")]
-[assembly:AssemblyVersion("4.0.0.0")]
+[assembly:AssemblyVersion("5.0.0.0")]
 partial class Hub{
  Window w;
  Forms.NotifyIcon tray;
@@ -70,7 +72,7 @@ partial class Hub{
    if(!w.IsVisible&&tray!=null)tray.ShowBalloonTip(1400,"Shift One",msg,Forms.ToolTipIcon.Info);
   }catch(Exception e){Sync();Error(e);}
  }
- static void Error(Exception e){MessageBox.Show(e.GetBaseException().Message,L.T("Shift One · 操作未完成"),MessageBoxButton.OK,MessageBoxImage.Warning);}
+ static void Error(Exception e){Reports5.Log(e);MessageBox.Show(e.GetBaseException().Message,L.T("Shift One · 操作未完成"),MessageBoxButton.OK,MessageBoxImage.Warning);}
  void Show(){w.Show();w.WindowState=WindowState.Normal;w.Activate();Sync();}
  void SetupTray(){
   menu=new Forms.ContextMenuStrip();menu.Items.Add(L.T("打开 Shift One"),null,(a,e)=>Show());menu.Items.Add(new Forms.ToolStripSeparator());
@@ -111,7 +113,7 @@ partial class Hub{
   Get<Grid>("Tests").Visibility=tests?Visibility.Visible:Visibility.Collapsed;
   var highlight=(Brush)new BrushConverter().ConvertFromString("#254463");
   Btn("Live").Background=live?highlight:Brushes.Transparent;Btn("Home").Background=tests||live?Brushes.Transparent:highlight;Btn("Lab").Background=tests?highlight:Brushes.Transparent;
-  Txt("Note",live?L.T("最小化到托盘后继续监测，退出程序后停止。曲线仅保存在内存中。"):tests?L.T("测试期间禁用计划切换。结果只保存在本机。"):L.T("退出后保留电源计划，临时刷新率将在正常退出时恢复。"));
+  Focus5(live?"Live":tests?"Lab":"Home");Txt("Note",live?L.T("最小化到托盘后继续监测，退出程序后停止。曲线仅保存在内存中。"):tests?L.T("测试期间禁用计划切换。结果只保存在本机。"):L.T("退出后保留电源计划，临时刷新率将在正常退出时恢复。"));
  }
  void Selection(){
   int i=choice.SelectedIndex;
@@ -182,7 +184,7 @@ partial class Hub{
    if(MessageBox.Show(L.T("默认由硬件自动调速。可在 Fan Control 中添加 File 传感器，读取下方路径。办公和挂机输出 0，游戏输出 100。它们是模式标记，不是实际温度或风扇转速。\n\n用 Graph 映射到已验证的基础转速，再用 Mix / Max 与独立的温控曲线取较高值。仅用于已确认的机箱风扇，勿用于水泵。\n\n")+Cooling.Signal+L.T("\n\n复制路径？"),L.T("可选风扇联动"),MessageBoxButton.YesNo)==MessageBoxResult.Yes)Clipboard.SetText(Cooling.Signal);
   }catch(Exception ex){Error(ex);}};
   choice.SelectionChanged+=(a,e)=>Selection();
-  w.Activated+=(a,e)=>Sync();Selection();Page(false);Draw();
+  w.Activated+=(a,e)=>Sync();Selection();Page(false);Draw();Start5();
   if(Modes.Interrupted()){Page(true);Txt("Note",L.T("上次测试未完成，请点「恢复中断的测试」。"));}
   Intro();
  }
@@ -256,7 +258,7 @@ partial class Hub{
 #endif
             ui.Load();
 #if PREVIEW
-            if(preview){ui.SetupTray();ui.Page(false,true);ui.w.Loaded+=(a,e)=>{ui.Watch();var stop=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2.7)};stop.Tick+=(b,f)=>{stop.Stop();if(!ui.Btn("Slow").Content.ToString().StartsWith("Sample")||!((ComboBoxItem)ui.choice.Items[0]).Content.ToString().StartsWith("Dual CCD"))throw new Exception("EN controls");ui.Capture(args[1]);ui.Page(false);ui.Capture("home.png");ui.previewPanel=true;ui.Panel4();ui.Page(true);ui.Capture("lab.png");ui.Page(false);ui.ChangeLanguage(false);ui.Capture("zh.png");ui.Panel4();if(!ui.Btn("Slow").Content.ToString().StartsWith("采样")||!((ComboBoxItem)ui.choice.Items[0]).Content.ToString().StartsWith("双 CCD"))throw new Exception("ZH controls");if(!L.Chinese||ui.Btn("Home").Content.ToString()!="电源模式"||ui.menu.Items[2].Text!="台式机 PC")throw new Exception("Chinese switch failed");ui.ChangeLanguage(false);if(L.Chinese||ui.Btn("Home").Content.ToString()!="Power modes"||ui.menu.Items[2].Text!="Desktop PC")throw new Exception("English switch failed");ui.Page(false,true);ui.Btn("Slow").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));if(ui.poll.Interval.TotalSeconds!=5||ui.Btn("Rate").Content==null)throw new Exception("Controls failed");ui.Btn("Cycle").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));ui.Btn("Pause").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));if(!ui.paused)throw new Exception("Pause failed");ui.w.Close();};stop.Start();};ui.w.ShowInTaskbar=false;ui.w.Left=-4000;ui.w.WindowStartupLocation=WindowStartupLocation.Manual;app.Run(ui.w);return 0;}
+            if(preview){ui.SetupTray();ui.Page(false,true);ui.w.Loaded+=(a,e)=>{ui.Watch();var stop=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2.7)};stop.Tick+=(b,f)=>{stop.Stop();if(!ui.Btn("Slow").Content.ToString().StartsWith("Sample")||!((ComboBoxItem)ui.choice.Items[0]).Content.ToString().StartsWith("Dual CCD"))throw new Exception("EN controls");ui.Capture(args[1]);ui.Page(false);ui.Capture("home.png");foreach(var key in new[]{"Dash5","Device5","Energy5","Compare5","Setup5"}){ui.Open5(key);ui.Capture(key+".png");}ui.Page(false);ui.previewPanel=true;ui.Panel4();ui.Page(true);ui.Capture("lab.png");ui.Page(false);ui.ChangeLanguage(false);ui.Capture("zh.png");ui.Panel4();if(!ui.Btn("Slow").Content.ToString().StartsWith("采样")||!((ComboBoxItem)ui.choice.Items[0]).Content.ToString().StartsWith("双 CCD"))throw new Exception("ZH controls");if(!L.Chinese||ui.Btn("Home").Content.ToString()!="电源模式"||ui.menu.Items[2].Text!="台式机 PC")throw new Exception("Chinese switch failed");ui.ChangeLanguage(false);if(L.Chinese||ui.Btn("Home").Content.ToString()!="Power modes"||ui.menu.Items[2].Text!="Desktop PC")throw new Exception("English switch failed");ui.Page(false,true);ui.Btn("Slow").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));if(ui.poll.Interval.TotalSeconds!=5||ui.Btn("Rate").Content==null)throw new Exception("Controls failed");ui.Btn("Cycle").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));ui.Btn("Pause").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));if(!ui.paused)throw new Exception("Pause failed");ui.w.Close();};stop.Start();};ui.w.ShowInTaskbar=false;ui.w.Left=-4000;ui.w.WindowStartupLocation=WindowStartupLocation.Manual;app.Run(ui.w);return 0;}
 #endif
             ui.SetupTray();
             ui.Start4(); ui.w.Loaded+=(a,e)=>ui.Watch(); if(trayOnly)app.Run();else app.Run(ui.w);return 0;
