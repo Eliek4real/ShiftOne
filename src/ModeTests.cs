@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Linq;
@@ -36,6 +36,13 @@ class Test {
  Check(Modes.Load().previous==Power.High&&Modes.Load().original==Power.Saver&&Modes.Load().Key(old)=="night");
  Modes.Run("back");Check(Power.id==Power.High);
  Modes.Run("night");Modes.Run("back");Check(Power.id==Power.High);
+ // This standalone test process models two vendors with the same mock cache layout.
+ Environment.SetEnvironmentVariable("PROCESSOR_IDENTIFIER","Intel64 Family 6 GenuineIntel");
+ var prior=Power.id;int plans=Power.d.Count;bool rejected=false;
+ try{Modes.Run("ccd");}catch(Exception ex){rejected=ex.Message==L.T("当前核心停放设置或双 CCD 配置不适用。");}
+ Check(rejected && prior==Power.id && Power.d.Count==plans);
+ Environment.SetEnvironmentVariable("PROCESSOR_IDENTIFIER","AMD64 Family 26 AuthenticAMD");
+ Console.WriteLine("PASS Intel CCD guard, switching mock vendor to AMD");
  foreach(string k in Modes.List){Modes.Run(k);Check(Modes.Load().Key(Power.id)==k);}
  Check(Modes.IsEco("eco70")&&Modes.IsEco("flex"));Modes.Run("back");Check(Modes.Load().Key(Power.id)=="arena");Modes.Run("flex");Power.plugged=false;foreach(string k in new[]{"arena","thermal","back"}){bool denied=false;try{Modes.Run(k);}catch{denied=true;}Check(denied&&Modes.Load().Key(Power.id)=="flex");}Power.plugged=true;Modes.Run("quiet");Modes.Run("toggle");Check(Power.id==Power.High);Modes.Run("toggle");Check(Modes.Load().Key(Power.id)=="quiet");
  Modes.Run("restore");Check(Power.id==Power.Saver&&Power.d.Count==3&&Power.d.ContainsKey(old));
