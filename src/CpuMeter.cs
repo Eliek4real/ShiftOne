@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Globalization;
@@ -21,7 +21,7 @@ public static class CpuMeter {
   return m.Success&&double.TryParse(m.Groups[1].Value.Replace(',','.'),NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out d)&&d>0&&d<=1000?(double?)d:null;
  }
  static string lastError;
- static double? Query(string api){
+ internal static readonly object SdkGate=new object(); static double? Query(string api){lock(SdkGate)return LockedQuery(api);} static double? LockedQuery(string api){
   var start=new ProcessStartInfo(exe,"--api "+api){WorkingDirectory=Path.GetDirectoryName(exe),UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardInput=true};
   using(var p=Process.Start(start)){
    var output=p.StandardOutput.ReadToEndAsync();p.StandardInput.Close();

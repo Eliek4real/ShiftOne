@@ -75,7 +75,7 @@ class Round {
   return ++hits>=2?desired:null;
  }
  public static string Pick(IEnumerable<Route> rules,HashSet<string> running,bool idle,bool ac){
-  foreach(var q in rules)if(q.On&&running.Contains(q.File))return !ac&&(q.Mode=="arena"||q.Mode=="thermal")?"blocked":q.Mode;
+  foreach(var q in rules)if(q.On&&running.Contains(q.File))return !ac&&Modes.NeedsAC(q.Mode)?"blocked":q.Mode;
   return idle?"quiet":null;
  }
 }
@@ -139,7 +139,7 @@ partial class Hub {
    if(Power.Current()==round.last&&round.origin!=round.last){
     if(Modes.Interrupted())throw new Exception("Recover diagnostics first");
     var m=Modes.Load();string k=m.Key(round.origin);
-    if(!Power.All().Any(v=>v.Id==round.origin)||(m.ids.ContainsKey(k)&&!Power.Valid(round.origin,k))||((k=="arena"||k=="thermal")&&!Power.OnAC()))throw new Exception(Tx("Original plan unavailable","原计划不可用"));
+    if(!Power.All().Any(v=>v.Id==round.origin)||(m.ids.ContainsKey(k)&&!Power.Valid(round.origin,k))||(Modes.NeedsAC(k)&&!Power.OnAC()))throw new Exception(Tx("Original plan unavailable","原计划不可用"));
     if(Power.Current()==round.last){Power.Activate(round.origin);if(Power.Current()!=round.origin)throw new Exception("Plan verification failed");Cooling.WriteSignal(Modes.IsEco(k));}
    }
    Clear4(false);Sync();Status4(Tx("Waiting","等待匹配"));Txt("Note","AutoShift   ·   "+state);
@@ -166,7 +166,7 @@ partial class Hub {
    Status4("AutoShift   ·   "+L.T(Modes.Title(op)));Txt("Note",state);
   }finally{Modes.Leave(gate);}
  }
- bool Blocked4(){return ending||busy||pending||suspended||!prefs.enabled||Hertz.Active;}
+ bool Blocked4(){return saving51||ending||busy||pending||suspended||!prefs.enabled||Hertz.Active;}
  string applied;
  async void Tick4(){
   if(scanning||Blocked4())return;scanning=true;
@@ -180,7 +180,7 @@ partial class Hub {
    mode=Priority52(mode,battery52,Forms.SystemInformation.PowerStatus.PowerLineStatus==Forms.PowerLineStatus.Offline);
    Guid id=Power.Current();
    if(round.origin!=Guid.Empty&&round.last!=id){Manual4();}
-   if(mode!="battery"&&!ac&&(applied=="thermal"||applied=="arena")&&round.origin!=Guid.Empty){Return4();applied=null;}
+   if(mode!="battery"&&!ac&&Modes.NeedsAC(applied)&&round.origin!=Guid.Empty){Return4();applied=null;}
    if(mode=="blocked"&&!round.hold){Status4(Tx("AC power required","需要接通电源"));return;}
    bool held=round.hold;
    var op=round.Decide(mode,id,clock.Elapsed.TotalSeconds);
@@ -257,7 +257,7 @@ partial class Hub {
  Window panel;
  void Panel4(){
   if(panel!=null){panel.Activate();return;}
-  var win=new Window{Title="Shift One 5.0   /   AutoShift",Owner=w,Width=Math.Min(875,SystemParameters.WorkArea.Width),Height=Math.Min(682,SystemParameters.WorkArea.Height),WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Tone("#101924"),Foreground=Brushes.White,FontFamily=w.FontFamily};
+  var win=new Window{Title="Shift One 6.1.1   /   AutoShift",Owner=w,Width=Math.Min(875,SystemParameters.WorkArea.Width),Height=Math.Min(682,SystemParameters.WorkArea.Height),WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Tone("#101924"),Foreground=Brushes.White,FontFamily=w.FontFamily};
   panel=win;
   var stack=new StackPanel{Margin=new Thickness(24,16,24,18)};
   win.Content=new ScrollViewer{Background=win.Background,Content=stack,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};

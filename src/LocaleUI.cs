@@ -34,7 +34,7 @@ partial class Hub {
   Collect(w);
   foreach(ComboBoxItem option in choice.Items){
    string key=option.Content.ToString();
-   string[] en={"Dual CCD parking comparison · No PresentMon","A/D Filter Keys comparison · No PresentMon","PresentMon / Current configuration · 60 s","PresentMon / Filter Keys comparison","PresentMon / Core parking comparison"};
+   string[] en={"Dual CCD parking comparison · No PresentMon","A/D Filter Keys comparison · No PresentMon","PresentMon / Current configuration · 60 s","PresentMon / Filter Keys comparison","PresentMon / Core parking comparison","PresentMon / Current vs Competitive AC"};
    int index=choice.Items.IndexOf(option);
    translations.Add(()=>option.Content=L.Chinese?key:en[index]);
   }

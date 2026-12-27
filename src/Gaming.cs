@@ -85,7 +85,7 @@ partial class Hub{
   playTime.Text=game.title+"     /     "+game.Duration()+(paused?Tx("   ·   sensors paused","   ·   传感器已暂停"):"");
   playStats.Text=game.Metrics();playEnergy.Text=game.Energy();
  }
- internal static bool GameRule(Route r){return r.On&&(r.Mode=="game"||r.Mode=="ccd"||r.Mode=="arena"||r.Mode=="thermal");}
+ internal static bool GameRule(Route r){return r.On&&(r.Mode=="esports"||r.Mode=="game"||r.Mode=="ecogame"||r.Mode=="ccd"||r.Mode=="arena"||r.Mode=="thermal");}
  async void GamePulse52(){
   UpdateGame();
   if(checking52||!autoGame||(game!=null&&tracked==null)||ending)return;
@@ -110,11 +110,12 @@ partial class Hub{
  void Gaming52(){
   var hero=Card5(board5,game==null?Tx("GAMING   /   READY","游戏中心   /   就绪"):Tx("GAMING   /   RECORDING","游戏中心   /   记录中"));
   playTime=Text5(hero,Tx("Record a play session","记录一次游戏会话"),21,"#FFFFFF");
-  playStats=Text5(hero,Tx("Start manually or auto-record game, CCD and gaming laptop rules.","可手动开始，或自动记录游戏高性能、CCD 和游戏本模式的启用规则。"));
+  playStats=Text5(hero,Tx("Start manually or auto-record Competitive, Eco Gaming, game, CCD and gaming laptop rules.","可手动开始，或自动记录竞技增强、节能游戏、游戏高性能、CCD 和游戏本模式的启用规则。"));
   playEnergy=Text5(hero,Tx("System sensors only. For FPS, use Test lab and Compare.","记录系统传感器。帧率请通过测试工具采集并在性能对比页分析。"));
   UpdateGame();
   var buttons=Row5(hero);
   Action5(buttons,game==null?Tx("Start recording","开始记录"):Tx("Finish & save","结束并保存"),()=>{if(game==null)BeginGame(null);else EndGame(true);}).Background=Tone("#AE2546");
+  Action5(buttons,Tx("Optimize","游戏优化"),()=>Open5("Tune5"));
   Action5(buttons,Tx("Game rules","游戏规则"),()=>{Panel4();Open5("Gaming5");});
   Action5(buttons,Tx("Test lab","测试工具"),()=>Page(true));
   Action5(buttons,Tx("FPS comparison","帧率对比"),()=>Open5("Compare5"));

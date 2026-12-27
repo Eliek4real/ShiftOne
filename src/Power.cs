@@ -41,6 +41,13 @@ public static class Power {
         return "Shift One · "+Modes.Title(mode);
     }
     public static Dictionary<Guid,uint> Values(string mode){
+        // Preserve Balanced core parking, PCIe, sleep and display policies.
+        if(mode=="ecogame")return new Dictionary<Guid,uint>{
+            {new Guid("893dee8e-2bef-41e0-89c6-b55d0929964c"),5},
+            {Max,100},{Boost,1},{Competitive.Epp,50},
+            {new Guid("5d76a2ca-e8c0-402f-a133-2158492d58ad"),0}
+        };
+        if(mode=="esports")return Competitive.Policy(Competitive.Hybrid);
         if(mode=="test"||mode=="frame"||mode=="ccd")return new Dictionary<Guid,uint>{{ParkMin,50}};
         if(mode=="flex"||mode=="arena"||mode=="thermal"){
             bool eco=mode=="flex",fast=mode=="arena";

@@ -5,6 +5,8 @@ using System.Globalization;
 using System.Collections.Generic;
 using System.Text;
 class Stats {
+ public double tail,over;
+ public string Detail(){return "0.1% Low   "+tail.ToString("F1")+" FPS    /    > 7.17 ms   "+over.ToString("F2")+"%";}
  public double avg,low,p99,secs;
  public string report;
  static double Value(string[] r,int col){
@@ -25,7 +27,8 @@ class Stats {
   if(sorted.Length<100)throw new Exception(L.T("有效样本不足 100 帧。"));
   int n=sorted.Length;
   var stats=new Stats{avg=1000/sorted.Average(),low=1000/sorted.Skip(n-(int)Math.Ceiling(n*.01)).Average(),p99=sorted[(int)Math.Ceiling(.99*n)-1],secs=sorted.Sum()/1000};
-  var b=new StringBuilder();
+  stats.tail=1000/sorted.Skip(n-(int)Math.Ceiling(n*.001)).Average();stats.over=100.0*sorted.Count(t=>t>2000.0/279)/n;
+  var b=new StringBuilder();b.AppendLine(stats.Detail());
   b.AppendFormat(L.T("平均 {0:F1} FPS   ·   1% Low {1:F1} FPS   ·   P99 {2:F2} ms\r\n"),stats.avg,stats.low,stats.p99);
   b.AppendFormat(L.T("主交换链 {0} 帧，共 {1:F1} 秒，帧时间 > 8.33 ms 有 {2} 帧，> 16.67 ms 有 {3} 帧。\r\n"),n,stats.secs,sorted.Count(d=>d>8.33),sorted.Count(d=>d>16.67));
   foreach(string name in new[]{"GPUTime","GPUBusy","DisplayLatency","MsUntilDisplayed","AllInputToPhotonLatency","ClickToPhotonLatency","MsSinceInput","MsGPUBusy"}){

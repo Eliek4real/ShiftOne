@@ -38,17 +38,23 @@ class Test {
  Modes.Run("night");Modes.Run("back");Check(Power.id==Power.High);
  // This standalone test process models two vendors with the same mock cache layout.
  Environment.SetEnvironmentVariable("PROCESSOR_IDENTIFIER","Intel64 Family 6 GenuineIntel");
- var prior=Power.id;int plans=Power.d.Count;bool rejected=false;
+ Power.d.Add(Power.Balanced,"Balanced");var prior=Power.id;int plans=Power.d.Count;bool rejected=false;
  try{Modes.Run("ccd");}catch(Exception ex){rejected=ex.Message==L.T("当前核心停放设置或双 CCD 配置不适用。");}
  Check(rejected && prior==Power.id && Power.d.Count==plans);
  Environment.SetEnvironmentVariable("PROCESSOR_IDENTIFIER","AMD64 Family 26 AuthenticAMD");
  Console.WriteLine("PASS Intel CCD guard, switching mock vendor to AMD");
+ Power.d.Remove(Power.Balanced);
+ try{Modes.Run("ecogame");throw new Exception("Missing Balanced accepted");}catch(Exception ex){Check(ex.Message==L.T("缺少平衡计划"));}
+ Power.d.Add(Power.Balanced,"Balanced");
+ Modes.Run("ecogame");var eco=Power.id;Check(!Modes.IsEco("ecogame"));
+ Modes.Run("toggle");Check(Modes.Load().Key(Power.id)=="quiet");
+ Modes.Run("back");Check(Power.id==eco);
  foreach(string k in Modes.List){Modes.Run(k);Check(Modes.Load().Key(Power.id)==k);}
- Check(Modes.IsEco("eco70")&&Modes.IsEco("flex"));Modes.Run("back");Check(Modes.Load().Key(Power.id)=="arena");Modes.Run("flex");Power.plugged=false;foreach(string k in new[]{"arena","thermal","back"}){bool denied=false;try{Modes.Run(k);}catch{denied=true;}Check(denied&&Modes.Load().Key(Power.id)=="flex");}Power.plugged=true;Modes.Run("quiet");Modes.Run("toggle");Check(Power.id==Power.High);Modes.Run("toggle");Check(Modes.Load().Key(Power.id)=="quiet");
- Modes.Run("restore");Check(Power.id==Power.Saver&&Power.d.Count==3&&Power.d.ContainsKey(old));
+ Check(Modes.IsEco("eco70")&&Modes.IsEco("flex"));Modes.Run("back");Check(Modes.Load().Key(Power.id)=="arena");Modes.Run("flex");Power.plugged=false;foreach(string k in new[]{"esports","arena","thermal","ecogame","back"}){bool denied=false;try{Modes.Run(k);}catch{denied=true;}Check(denied&&Modes.Load().Key(Power.id)=="flex");}Power.plugged=true;Modes.Run("quiet");Modes.Run("toggle");Check(Power.id==Power.High);Modes.Run("toggle");Check(Modes.Load().Key(Power.id)=="quiet");
+ Modes.Run("restore");Check(Power.id==Power.Saver&&Power.d.Count==4&&Power.d.ContainsKey(old));
  Power.fail=true;try{Modes.Run("office");throw new Exception();}catch(IOException){}
- Check(Power.id==Power.Saver&&Power.d.Count==3&&Modes.Load().original==Guid.Empty&&Modes.Load().favorite=="quiet");
- Console.WriteLine("PASS migration, ten modes, AC guard, back, toggle, restore, rollback");
+ Check(Power.id==Power.Saver&&Power.d.Count==4&&Modes.Load().original==Guid.Empty&&Modes.Load().favorite=="quiet");
+ Console.WriteLine("PASS migration, twelve modes, AC guard, back, toggle, restore, rollback");
  }
 }
 

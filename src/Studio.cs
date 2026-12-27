@@ -47,9 +47,9 @@ class Reports5 {
   return Stats.Compare(a,b);
  }
  public static string Html(Stats a,Stats b){
-  var s=new StringBuilder("<!doctype html><meta charset=utf-8><title>Shift One 5 · A/B</title><style>body{font:18px system-ui;background:#10141d;color:#f4f5fd;margin:6vw}main{max-width:890px;margin:auto}table{width:100%;border-collapse:collapse}td,th{padding:14px;text-align:right;border-bottom:1px solid #394155}td:first-child,th:first-child{text-align:left}b,h2{color:#71e2cc}p{line-height:1.6;white-space:pre-wrap}</style><main><b>SHIFT ONE / 05</b><h1>Frame time comparison</h1><table><tr><th>Metric</th><th>A</th><th>B</th></tr>");
+  var s=new StringBuilder("<!doctype html><meta charset=utf-8><title>Shift One 6 · A/B</title><style>body{font:18px system-ui;background:#10141d;color:#f4f5fd;margin:6vw}main{max-width:890px;margin:auto}table{width:100%;border-collapse:collapse}td,th{padding:14px;text-align:right;border-bottom:1px solid #394155}td:first-child,th:first-child{text-align:left}b,h2{color:#71e2cc}p{line-height:1.6;white-space:pre-wrap}</style><main><b>SHIFT ONE / 05</b><h1>Frame time comparison</h1><table><tr><th>Metric</th><th>A</th><th>B</th></tr>");
   Action<string,double,double> row=(n,x,y)=>s.AppendFormat(CultureInfo.InvariantCulture,"<tr><td>{0}</td><td>{1:F2}</td><td>{2:F2}</td></tr>",n,x,y);
-  row("Duration · s",a.secs,b.secs);row("Average FPS",a.avg,b.avg);row("1% low FPS",a.low,b.low);row("P99 · ms",a.p99,b.p99);
+  row("Duration · s",a.secs,b.secs);row("Average FPS",a.avg,b.avg);row("1% low FPS",a.low,b.low);row("0.1% low FPS",a.tail,b.tail);row("Over 2× 279 FPS budget (%)",a.over,b.over);row("P99 · ms",a.p99,b.p99);
   s.Append("</table><p>"+WebUtility.HtmlEncode(Diff(a,b))+"</p><h2>A</h2><p>"+WebUtility.HtmlEncode(a.report)+"</p><h2>B</h2><p>"+WebUtility.HtmlEncode(b.report)+"</p></main>");return s.ToString();
  }
  public static Version Tag(string value){
@@ -68,9 +68,9 @@ partial class Hub {
  string cpu5="…",gpu5="…",driver5="…",ram5="…",update5="";
  Device5 card5;bool changing5;int read5;
  string gpuFile=Path.Combine(Pref.Dir,"gpu5.xml");
- string[] nav5={"Dash5","Cpu5","Gaming5","Home","Live","Energy5","Device5","Compare5","Lab","Setup5"};
+ string[] nav5={"Dash5","Cpu5","Gaming5","Memory5","Tune5","Home","Live","Energy5","Device5","Compare5","Lab","Setup5"};
  void Labels5(){
-  string[] words=L.Chinese?new[]{"总览","处理器中心","游戏中心","电源模式","实时监测","能耗历史","显卡与诊断","性能对比","测试工具","设置"}:new[]{"Overview","CPU Center","Gaming","Power modes","Live monitor","Energy","GPU health","Compare","Test lab","Settings"};
+  string[] words=L.Chinese?new[]{"总览","处理器中心","游戏中心","内存调校","游戏与调校","电源模式","实时监测","能耗历史","显卡与诊断","性能对比","测试工具","设置"}:new[]{"Overview","CPU Center","Gaming","Memory Lab","Tuning Center","Power modes","Live monitor","Energy","GPU health","Compare","Test lab","Settings"};
   for(int i=0;i<nav5.Length;i++)Btn(nav5[i]).Content=words[i];
   Txt("Group5",Tx("WORKSPACE","工作区"));Txt("Footer5",Tx("LOCAL  /  WINDOWS","本地  /  WINDOWS"));
  }
@@ -97,8 +97,8 @@ partial class Hub {
   if(id!=current5)Get<ScrollViewer>("Surface5").ScrollToTop();
   Reset();foreach(string k in new[]{"Profiles","Monitor","Tests"})Get<Grid>(k).Visibility=Visibility.Collapsed;
   Focus5(id);board5.Children.Clear();
-  Txt("Note",Tx("Shift One 5   /   Changes stay local. Review device limits before adjusting power.","Shift One 5   /   配置保存在本机。调整功耗前请核对设备限制。"));
-  if(id=="Cpu5")Cpu52();if(id=="Gaming5")Gaming52();if(id=="Dash5")Overview5();if(id=="Energy5")Energy5();if(id=="Device5")Health5();if(id=="Compare5")Compare5();if(id=="Setup5")Settings5();
+  Txt("Note",Tx("Shift One 6   /   Changes stay local. Review device limits before adjusting power.","Shift One 6   /   配置保存在本机。调整功耗前请核对设备限制。"));
+  if(id=="Memory5")MemoryPage();if(id=="Tune5")Tune51();if(id=="Cpu5")Cpu52();if(id=="Gaming5")Gaming52();if(id=="Dash5")Overview5();if(id=="Energy5")Energy5();if(id=="Device5")Health5();if(id=="Compare5")Compare5();if(id=="Setup5")Settings5();
  }
  void Overview5(){
   var row=Row5(board5);
@@ -155,7 +155,7 @@ partial class Hub {
  }
 
 
- void Health5(){Doctor52();
+ void Health5(){Action5(Row5(board5),Tx("NVIDIA settings","NVIDIA 设置推荐"),()=>Tab6(1));Doctor52();
   var p=Card5(board5,Tx("POWER DIAGNOSIS    /    CURRENT SAMPLE WINDOW","功耗诊断    /    当前采样窗口"));
   var data=history.Where(x=>x.gpu.HasValue&&Stopwatch.GetTimestamp()/(double)Stopwatch.Frequency-x.at<=60).ToArray();
   Text5(p,data.Length==0?Tx("GPU data unavailable","未取得 GPU 数据"):string.Format(Tx("GPU   {0:F1} W mean    /    {1:F1} W peak    /    {2} samples","GPU   平均 {0:F1} W    /    峰值 {1:F1} W    /    {2} 个样本"),data.Average(x=>x.gpu.Value),data.Max(x=>x.gpu.Value),data.Length),19,"#FFFFFF");
@@ -201,7 +201,7 @@ partial class Hub {
    Text5(p,(first?nameA:nameB)??Tx("Select a PresentMon CSV","选择 PresentMon CSV"),16,"#FFFFFF");
    Text5(p,st==null?"— FPS":st.avg.ToString("F1")+" FPS    /    "+st.secs.ToString("F1")+" s",22,"#FFFFFF");
    Text5(p,st==null?"1% Low   —     P99   —":"1% Low   "+st.low.ToString("F1")+" FPS      P99   "+st.p99.ToString("F2")+" ms");
-   Action5(p,Tx("Import CSV ","导入 CSV ")+(first?"A":"B"),()=>{var f=new Microsoft.Win32.OpenFileDialog{Filter="PresentMon|*.csv"};if(f.ShowDialog(w)!=true)return;
+   if(st!=null)Text5(p,st.Detail());Action5(p,Tx("Import CSV ","导入 CSV ")+(first?"A":"B"),()=>{var f=new Microsoft.Win32.OpenFileDialog{Filter="PresentMon|*.csv"};if(f.ShowDialog(w)!=true)return;
     if(new FileInfo(f.FileName).Length>64000000)throw new Exception("CSV > 64 MB");
     var stat=Stats.Analyze(f.FileName);if(first){runA=stat;nameA=f.SafeFileName;}else{runB=stat;nameB=f.SafeFileName;}Open5("Compare5");});
   }
@@ -210,12 +210,12 @@ partial class Hub {
   var tools=Row5(result);Action5(tools,Tx("Test lab","测试工具"),()=>Page(true));
   Action5(tools,Tx("Export HTML report","导出 HTML 报告"),()=>{var f=new Microsoft.Win32.SaveFileDialog{Filter="HTML|*.html",FileName="ShiftOne-AB.html"};if(f.ShowDialog(w)==true)File.WriteAllText(f.FileName,Reports5.Html(runA,runB),Encoding.UTF8);}).IsEnabled=runA!=null&&runB!=null;
  }
- void Settings5(){
+ void Settings5(){Safety51(board5);
   var p=Card5(board5,Tx("PREFERENCES","偏好设置"));var row=Row5(p);
   Action5(row,L.Chinese?"English":"简体中文",()=>{if(!busy)ChangeLanguage(true);});
   Action5(row,Tx("Start at sign-in","开机自启"),()=>{bool active=LoginTask.Active();if(MessageBox.Show(active?Tx("Disable sign-in launch?","关闭开机自启？"):Tx("Launch elevated in tray at sign-in?","登录后以管理员权限启动至托盘？"),"Shift One",MessageBoxButton.YesNo)==MessageBoxResult.Yes){bool now=LoginTask.Toggle();Txt("Note",now?Tx("Enabled","已启用"):Tx("Disabled","已关闭"));}});
   Action5(row,Tx("Rules & hotkey","规则与快捷键"),Panel4);
-  var version=Card5(board5,"SHIFT ONE   /   5.0.0");
+  var version=Card5(board5,"SHIFT ONE   /   6.1.1");
   Text5(version,update5==""?Tx("Check GitHub for the latest stable release. Nothing is installed automatically.","手动查询 GitHub 最新稳定版，不会自动安装。"):update5);
   var actions=Row5(version);Action5(actions,Tx("Check for updates","检查更新"),Check5);Action5(actions,Tx("View releases","所有版本"),()=>Process.Start("https://github.com/Eliek4real/ShiftOne/releases"));
   var logs=Card5(board5,Tx("LOCAL ERRORS","本地错误记录"));
@@ -226,10 +226,10 @@ partial class Hub {
   update5=Tx("Checking…","正在检查…");Open5("Setup5");
   try{
    var v=await Task.Run(()=>{
-    var req=(HttpWebRequest)WebRequest.Create(releases5);req.AllowAutoRedirect=false;req.Timeout=8000;req.UserAgent="ShiftOne/5.0";
+    var req=(HttpWebRequest)WebRequest.Create(releases5);req.AllowAutoRedirect=false;req.Timeout=8000;req.UserAgent="ShiftOne/6.1.1";
     using(var r=(HttpWebResponse)req.GetResponse())return Reports5.Tag((r.Headers["Location"]??"").Split('/').Last());
    });
-   update5=Tx("Latest stable release   ","最新稳定版   ")+v+(v>new Version(5,0,0)?Tx("   ·   Upgrade available","   ·   有稳定版可升级"):Tx("   ·   Up to date","   ·   已是最新版本"));
+   update5=Tx("Latest stable release   ","最新稳定版   ")+v+(v>new Version(6,1,1)?Tx("   ·   Upgrade available","   ·   有稳定版可升级"):Tx("   ·   Up to date","   ·   已是最新版本"));
   }catch(Exception ex){Reports5.Log(ex);update5=Tx("Could not check. Open releases to verify.","检查失败，请打开版本页核对。");}
   if(!ending&&current5=="Setup5")Open5("Setup5");
  }

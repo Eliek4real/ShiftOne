@@ -16,11 +16,12 @@ using Forms=System.Windows.Forms;
 using Drawing=System.Drawing;
 [assembly:System.Runtime.CompilerServices.InternalsVisibleTo("AutoTests")]
 [assembly:System.Runtime.CompilerServices.InternalsVisibleTo("StudioTests")]
-[assembly:AssemblyInformationalVersion("5.0.0")]
+[assembly:AssemblyInformationalVersion("6.1.1")]
 [assembly:System.Runtime.CompilerServices.InternalsVisibleTo("CenterTests")]
+[assembly:System.Runtime.CompilerServices.InternalsVisibleTo("CompetitiveTests")]
 [assembly:AssemblyTitle("Shift One")]
 [assembly:AssemblyProduct("Shift One")]
-[assembly:AssemblyVersion("5.0.0.0")]
+[assembly:AssemblyVersion("6.1.1.0")]
 partial class Hub{
  Window w;
  Forms.NotifyIcon tray;
@@ -50,7 +51,7 @@ partial class Hub{
   Txt("Privilege",bench.Trial.Admin()?L.T("管理员"):L.T("普通权限"));
   Txt("Policy",L.T("接电 CPU ")+Power.Read(id,Power.Max)+L.T("%   /   加速")+(Power.Read(id,Power.Boost)==0?L.T("关"):L.T("开"))+L.T("   /   核心下限 ")+Power.Read(id,Power.ParkMin)+"%");
   Txt("Screen",Display.Read());
-  foreach(string k in Modes.List){
+  foreach(string k in Modes.List){if(k=="esports")continue;
    bool used=valid&&k==key;
    Btn(k).Background=used?Tone("#163D42"):Tone("#1D2632");
    Btn(k).BorderBrush=used?Tone("#51CEC0"):Tone("#303B49");
@@ -67,6 +68,7 @@ partial class Hub{
  }
  void Sync(){try{Draw();}catch(Exception ex){Txt("Note",ex.Message);}}
  void Go(string action){
+  if(saving51)return;
   if(busy){Txt("Note",L.T("请先结束测试，再切换模式。"));return;}
   Reset();try{
    if(Hertz.Active)UndoRate();string msg=Modes.Run(action);Manual4();Sync();Txt("Note",msg);Poll();
@@ -119,6 +121,7 @@ partial class Hub{
  void Selection(){
   int i=choice.SelectedIndex;
   Txt("Hint",i==0?L.T("先切到游戏高性能。12 秒内回到靶场，A 组 60 秒，准备 8 秒，B 组 60 秒。结束恢复。若 B 组复测更好，可在电源页启用 CCD 游戏。"):i==1?L.T("A 组保留筛选键，B 组临时关闭。12 秒内回到靶场，两组各 60 秒，中间准备 8 秒。只对比手感，不测帧率。"):L.T("可选高级采集。需本机 RTSS 的 PresentMon 2.3.1 和 Windows 跟踪权限。将读取 Apex 进程编号并记录帧时间，请先进入靶场。"));
+  if(i==5)Txt("Hint",Tx("12 s to return to Apex. A: current plan. B: Competitive AC. Same scene, 60 s each, 8 s break.","12 秒内回到 Apex。A 为当前计划，B 为竞技增强。相同场景各 60 秒，准备 8 秒。"));
   Btn("Run").Content=i<2?L.T("开始对照"):L.T("启动帧采集");
  }
  void Lock(bool on){
@@ -129,6 +132,7 @@ partial class Hub{
   else{Selection();Txt("Note",L.T("操作已结束，详细信息见上方记录。"));Sync();}
  }
  async Task Test(bool system){
+  if(saving51)return;
   if(busy){if(cancel!=null){cancel();Btn("Run").IsEnabled=false;}return;}
   System.Threading.Mutex gate=null;
   try{
@@ -150,7 +154,7 @@ partial class Hub{
     if(!bench.Trial.Admin())throw new Exception(L.T("高级帧采集需要管理员身份运行。没有权限时，请选择前两项免 PresentMon 对照。"));
     using(var game=bench.Trial.Game()){
      if(game==null)throw new Exception(L.T("没有检测到 Apex。请先进入靶场。"));
-     var t=new bench.Trial{log=Log};cancel=()=>t.cancel=true;Lock(true);await Task.Run(()=>t.Run(i==2?2:i-3,game));
+     var t=new bench.Trial{log=Log};cancel=()=>t.cancel=true;Lock(true);await Task.Run(()=>t.Run(i==5?3:i==2?2:i-3,game));if(i==5&&t.resultB!=null){runA=t.resultA;runB=t.resultB;nameA=Tx("Original plan","原计划");nameB=Tx("Competitive AC","竞技增强");}
     }
    }
   }catch(Exception ex){Log(ex.Message);}
@@ -167,8 +171,8 @@ partial class Hub{
   Get<Grid>("Head").MouseLeftButtonDown+=(a,e)=>{if(e.LeftButton==MouseButtonState.Pressed)w.DragMove();};
   Btn("HideBtn").Click+=(a,e)=>w.Hide();Btn("CloseBtn").Click+=(a,e)=>w.Close();
   w.StateChanged+=(a,e)=>{if(w.WindowState==WindowState.Minimized)w.Hide();};
-  w.Closing+=(a,e)=>{if(busy){e.Cancel=true;if(cancel!=null)cancel();Show();Txt("Note",L.T("等待测试结束与恢复。完成后请再次关闭。"));}};
-  foreach(string k in Modes.List)Btn(k).Click+=(a,e)=>Go(k);
+  w.Closing+=(a,e)=>{if(saving51){e.Cancel=true;Show();return;}if(busy){e.Cancel=true;if(cancel!=null)cancel();Show();Txt("Note",L.T("等待测试结束与恢复。完成后请再次关闭。"));}};
+  foreach(string k in Modes.List.Where(x=>x!="esports"))Btn(k).Click+=(a,e)=>Go(k);
   Btn("Home").Click+=(a,e)=>Page(false);Btn("Lab").Click+=(a,e)=>Page(true);
   Btn("Restore").Click+=(a,e)=>Go("restore");Btn("Back").Click+=(a,e)=>Go("back");
   Btn("Refresh").Click+=(a,e)=>{Sync();Poll();};
@@ -179,7 +183,7 @@ partial class Hub{
   Btn("Results").Click+=(a,e)=>{try{var path=choice.SelectedIndex==0?ccd.Trial.Root:choice.SelectedIndex==1?lite.Trial.Root:bench.Trial.Root;Directory.CreateDirectory(path);Process.Start(new ProcessStartInfo(path){UseShellExecute=true});}catch(Exception ex){Error(ex);}};
   Btn("GameMode").Click+=(a,e)=>{try{Process.Start(new ProcessStartInfo("ms-settings:gaming-gamemode"){UseShellExecute=true});}catch(Exception ex){Error(ex);}};
   Btn("Recover").Click+=(a,e)=>{if(!ccd.Trial.Pending()||ccd.Trial.Temporary()||MessageBox.Show(L.T("旧版保留了 CCD 副本。要恢复高性能并清理旧副本吗？"),"Shift One",MessageBoxButton.YesNo)==MessageBoxResult.Yes)Go("recover");};
-  Btn("Links").Click+=(a,e)=>{try{Links(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));Txt("Note",L.T("十个模式和恢复原计划的快捷方式已添加到桌面。"));}catch(Exception ex){Error(ex);}};
+  Btn("Links").Click+=(a,e)=>{try{Links(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));Txt("Note",L.T("已添加模式和还原快捷方式。"));}catch(Exception ex){Error(ex);}};
   Btn("Fans").Click+=(a,e)=>{try{
    if(!File.Exists(Cooling.Signal))Cooling.WriteSignal(Modes.IsEco(Modes.Load().Key(Power.Current())));
    if(MessageBox.Show(L.T("默认由硬件自动调速。可在 Fan Control 中添加 File 传感器，读取下方路径。办公和挂机输出 0，游戏输出 100。它们是模式标记，不是实际温度或风扇转速。\n\n用 Graph 映射到已验证的基础转速，再用 Mix / Max 与独立的温控曲线取较高值。仅用于已确认的机箱风扇，勿用于水泵。\n\n")+Cooling.Signal+L.T("\n\n复制路径？"),L.T("可选风扇联动"),MessageBoxButton.YesNo)==MessageBoxResult.Yes)Clipboard.SetText(Cooling.Signal);
@@ -245,7 +249,7 @@ partial class Hub{
             if(!preview)L.Load();
             bool trayOnly=args.Length==1 && args[0]=="/tray"; if(args.Length>0 && !preview && !trayOnly){
                 string op=args[0].TrimStart('/','-').ToLowerInvariant();
-                if(!Modes.List.Concat(new[]{"back","restore","toggle"}).Contains(op))throw new Exception(L.T("可用参数 /eco70、/office、/game、/toggle、/restore"));
+                if(!Modes.List.Concat(new[]{"back","restore","toggle"}).Contains(op))throw new Exception(L.T("可用参数 /eco70、/office、/ecogame、/game、/toggle、/restore"));
                 Toast(Modes.Run(op));return 0;
             }
             if(!preview&&!First4(trayOnly))return 0;
@@ -259,7 +263,7 @@ partial class Hub{
 #endif
             ui.Load();
 #if PREVIEW
-            if(preview){ui.SetupTray();ui.Page(false,true);ui.w.Loaded+=(a,e)=>{ui.Watch();var stop=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2.7)};stop.Tick+=(b,f)=>{stop.Stop();if(!ui.Btn("Slow").Content.ToString().StartsWith("Sample")||!((ComboBoxItem)ui.choice.Items[0]).Content.ToString().StartsWith("Dual CCD"))throw new Exception("EN controls");ui.Capture(args[1]);ui.Page(false);ui.Capture("home.png");foreach(var key in new[]{"Dash5","Cpu5","Gaming5","Device5","Energy5","Compare5","Setup5"}){ui.Open5(key);ui.Capture(key+".png");}ui.Page(false);ui.previewPanel=true;ui.Panel4();ui.Page(true);ui.Capture("lab.png");ui.Page(false);ui.ChangeLanguage(false);ui.Capture("zh.png");ui.Open5("Cpu5");ui.Capture("cpu-zh.png");ui.Open5("Gaming5");ui.Capture("gaming-zh.png");ui.Page(false);ui.Panel4();if(!ui.Btn("Slow").Content.ToString().StartsWith("采样")||!((ComboBoxItem)ui.choice.Items[0]).Content.ToString().StartsWith("双 CCD"))throw new Exception("ZH controls");if(!L.Chinese||ui.Btn("Home").Content.ToString()!="电源模式"||ui.menu.Items[2].Text!="台式机 PC")throw new Exception("Chinese switch failed");ui.ChangeLanguage(false);if(L.Chinese||ui.Btn("Home").Content.ToString()!="Power modes"||ui.menu.Items[2].Text!="Desktop PC")throw new Exception("English switch failed");ui.Page(false,true);ui.Btn("Slow").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));if(ui.poll.Interval.TotalSeconds!=5||ui.Btn("Rate").Content==null)throw new Exception("Controls failed");ui.Btn("Cycle").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));ui.Btn("Pause").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));if(!ui.paused)throw new Exception("Pause failed");ui.w.Close();};stop.Start();};ui.w.ShowInTaskbar=false;ui.w.Left=-4000;ui.w.WindowStartupLocation=WindowStartupLocation.Manual;app.Run(ui.w);return 0;}
+            if(preview){ui.SetupTray();ui.Page(false,true);ui.w.Loaded+=(a,e)=>{ui.Watch();var stop=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2.7)};stop.Tick+=(b,f)=>{stop.Stop();if(!ui.Btn("Slow").Content.ToString().StartsWith("Sample")||!((ComboBoxItem)ui.choice.Items[0]).Content.ToString().StartsWith("Dual CCD"))throw new Exception("EN controls");ui.Capture(args[1]);ui.Page(false);ui.Capture("home.png");foreach(var key in new[]{"Dash5","Memory5","Tune5","Cpu5","Gaming5","Device5","Energy5","Compare5","Setup5"}){ui.Open5(key);ui.Capture(key+".png");}ui.Page(false);ui.previewPanel=true;ui.Panel4();ui.Page(true);ui.Capture("lab.png");ui.Page(false);ui.ChangeLanguage(false);ui.Capture("zh.png");ui.Open5("Cpu5");ui.Capture("cpu-zh.png");ui.Open5("Gaming5");ui.Capture("gaming-zh.png");ui.Open5("Tune5");ui.Capture("tune-zh.png");for(int k=1;k<=3;k++){ui.Tab6(k);ui.Capture("tab"+k+".png");}ui.Tab6(0);ui.Open5("Memory5");ui.Capture("mem-zh.png");ui.Page(false);ui.Panel4();if(!ui.Btn("Slow").Content.ToString().StartsWith("采样")||!((ComboBoxItem)ui.choice.Items[0]).Content.ToString().StartsWith("双 CCD"))throw new Exception("ZH controls");if(!L.Chinese||ui.Btn("Home").Content.ToString()!="电源模式"||ui.menu.Items[2].Text!="台式机 PC")throw new Exception("Chinese switch failed");ui.ChangeLanguage(false);if(L.Chinese||ui.Btn("Home").Content.ToString()!="Power modes"||ui.menu.Items[2].Text!="Desktop PC")throw new Exception("English switch failed");ui.Page(false,true);ui.Btn("Slow").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));if(ui.poll.Interval.TotalSeconds!=5||ui.Btn("Rate").Content==null)throw new Exception("Controls failed");ui.Btn("Cycle").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));ui.Btn("Pause").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));if(!ui.paused)throw new Exception("Pause failed");ui.w.Close();};stop.Start();};ui.w.ShowInTaskbar=false;ui.w.Left=-4000;ui.w.WindowStartupLocation=WindowStartupLocation.Manual;app.Run(ui.w);return 0;}
 #endif
             ui.SetupTray();
             ui.Start4(); ui.w.Loaded+=(a,e)=>ui.Watch(); if(trayOnly)app.Run();else app.Run(ui.w);return 0;

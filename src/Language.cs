@@ -22,6 +22,8 @@ public static class L {
  }
  public static bool Known(string key){return key!=null&&en.ContainsKey(key);}
  static readonly Dictionary<string,string> en=new Dictionary<string,string>{
+  {"已添加模式和还原快捷方式。","Mode and restore shortcuts added."},
+  {"竞技增强","Competitive AC"},{"缺少平衡计划","Windows Balanced plan missing"},
   {"Shift · 挂机下载","Shift · Download"},
   {" · 已更改"," · Modified"},
   {"已接通电源","Plugged in"},
@@ -178,6 +180,7 @@ public static class L {
   {"极省电下载","Eco download"},
   {"下载与解压","Download & unpack"},
   {"挂机 · 70W 目标","Idle · 70 W target"},
+  {"节能游戏","Eco Gaming"},{"接通电源时按需加速，CPU 上限 100%，不更改显卡功耗限制","On AC: boost enabled, CPU max 100%. GPU power limit unchanged."},
   {"弹性节能","Adaptive eco"},
   {"游戏本 · 竞技","Laptop · Performance"},
   {"游戏本 · 控温","Laptop · Thermal"},
@@ -189,7 +192,7 @@ public static class L {
   {"当前没有待恢复的计划。","No plan to restore."},
   {"目标计划已不存在，恢复记录仍保留。","Target plan missing. Recovery record retained."},
   {"目标副本已更改，未切换。","The target copy changed. No switch was made."},
-  {"请先连接电源，再启用游戏本模式。","Connect AC power before using laptop modes."},
+  {"请先连接电源，再启用此模式。","Connect AC power before using this mode."},
   {"当前核心停放设置或双 CCD 配置不适用。","This CPU or core parking configuration does not support Dual CCD mode."},
   {"电源副本已被外部修改。请先恢复原计划。","An external app modified this copy. Restore the original plan first."},
   {"找不到目标计划。","Target plan not found."},

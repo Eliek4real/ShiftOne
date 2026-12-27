@@ -68,7 +68,7 @@ partial class Hub {
   }
   return kind=="CPU"?Tx("Processor group 0","处理器组 0"):kind+"  ·  "+Tx("Efficiency class ","效率等级 ")+u.rank;
  }
- void Cpu52(){
+ void Cpu52(){Action5(Row5(board5),Tx("CPU tuning & stability","CPU 调校与稳定性"),()=>Tab6(2));
   try{
    var units=Top52.Read();var now=Probe.Snap();var prev=last52;last52=now;
    var ranks=units.Select(x=>x.rank).Distinct().ToArray();var caches=Probe.Cache();

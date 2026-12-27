@@ -6,8 +6,8 @@ using System.Collections.Generic;
 using System.Threading;
 
 class Modes {
- public static readonly string[] List={"office","quiet","game","ccd","night","steam","eco70","flex","arena","thermal"};
- static readonly string[] Names={"日常办公","静音办公","游戏高性能","CCD 游戏","极省电下载","下载与解压","挂机 · 70W 目标","弹性节能","游戏本 · 竞技","游戏本 · 控温"};
+ public static readonly string[] List={"office","quiet","game","ecogame","ccd","night","steam","eco70","flex","esports","arena","thermal"};
+ static readonly string[] Names={"日常办公","静音办公","游戏高性能","节能游戏","CCD 游戏","极省电下载","下载与解压","挂机 · 70W 目标","弹性节能","竞技增强","游戏本 · 竞技","游戏本 · 控温"};
  public static string Title(string k){int i=Array.IndexOf(List,k);if(i<0)throw new Exception(L.T("未知模式"));return Names[i];}
  public static string Root=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
  public static string FileName{get{return Path.Combine(Root,"ShiftOne","profiles.xml");}}
@@ -26,6 +26,7 @@ class Modes {
   return "";
  }
  public string Name(Guid id){var k=Key(id);return L.T(k==""?Power.Name(id):Title(k));}
+ public static bool NeedsAC(string k){return k=="ecogame"||k=="esports"||k=="arena"||k=="thermal";}
  public static bool IsEco(string k){return k=="flex"||k=="eco70"||k=="night"||k=="steam"||k=="quiet"||k=="office";}
  public static Modes Load(){
   var s=new Modes();
@@ -85,7 +86,7 @@ class Modes {
  string Change(string op){
   Guid old=Power.Current(),target=Guid.Empty;bool created=false;
   string active=Key(old);
-  if(op=="toggle")op=(active=="game"||active=="ccd"||active=="arena"||active=="thermal")?favorite:"game";
+  if(op=="toggle")op=(active=="game"||active=="ecogame"||active=="ccd"||active=="esports"||active=="arena"||active=="thermal")?favorite:"game";
   if(op=="restore"&&original==Guid.Empty)return L.T("当前没有待恢复的计划。");
   var available=Power.All().Select(p=>p.Id).ToArray();
   if(op=="restore"||op=="back"){
@@ -93,17 +94,18 @@ class Modes {
    if(target==Guid.Empty||!available.Contains(target))throw new Exception(L.T("目标计划已不存在，恢复记录仍保留。"));
    string key=Key(target);
    if(ids.ContainsKey(key)&&!Power.Valid(target,key))throw new Exception(L.T("目标副本已更改，未切换。"));
-   if((key=="arena"||key=="thermal")&&!Power.OnAC())throw new Exception(L.T("请先连接电源，再启用游戏本模式。"));
+   if(Modes.NeedsAC(key)&&!Power.OnAC())throw new Exception(L.T("请先连接电源，再启用此模式。"));
   }else if(op=="game")target=Power.High;
   else{
    Title(op);
-   if((op=="arena"||op=="thermal")&&!Power.OnAC())throw new Exception(L.T("请先连接电源，再启用游戏本模式。"));
+   if(Modes.NeedsAC(op)&&!Power.OnAC())throw new Exception(L.T("请先连接电源，再启用此模式。"));
    if(op=="ccd"&&((Environment.GetEnvironmentVariable("PROCESSOR_IDENTIFIER")??"").IndexOf("Intel",StringComparison.OrdinalIgnoreCase)>=0||Power.Read(Power.High,Power.ParkMin)!=100||Probe.Cache().Count!=2))throw new Exception(L.T("当前核心停放设置或双 CCD 配置不适用。"));
    if(!ids.TryGetValue(op,out target)||!available.Contains(target)){
     var source=(op=="office"||op=="quiet"||op=="eco70")&&available.Contains(Power.Saver)?Power.Saver:Power.High;
     if(op=="night"||op=="steam")source=old;
     if(op=="flex"||op=="arena"||op=="thermal")source=available.Contains(Power.Balanced)?Power.Balanced:available.Contains(original)?original:old;
     if(!available.Contains(source))source=old;
+    if(op=="esports"||op=="ecogame"){if(!available.Contains(Power.Balanced))throw new Exception(L.T("缺少平衡计划"));source=Power.Balanced;}
     target=Power.Create(source,op);ids[op]=target;created=true;
    }else if(!Power.Valid(target,op))throw new Exception(L.T("电源副本已被外部修改。请先恢复原计划。"));
   }
@@ -116,7 +118,7 @@ class Modes {
   bool saved=false;
   try{
    Save();saved=true;
-   if((Key(target)=="arena"||Key(target)=="thermal")&&!Power.OnAC())throw new Exception(L.T("已断开电源，取消切换。"));
+   if(Modes.NeedsAC(Key(target))&&!Power.OnAC())throw new Exception(L.T("已断开电源，取消切换。"));
    if(old!=Power.Current())throw new Exception(L.T("其他程序改变了电源计划。"));
    Power.Activate(target);
    if(ids.ContainsKey(Key(target))&&!Power.Valid(target,Key(target)))throw new Exception(L.T("切换后电源参数不匹配。"));
