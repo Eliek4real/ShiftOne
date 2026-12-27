@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.2.0 · AAA Eco
+
+Gaming, Power modes, /aaa or AutoShift. AC only, Balanced base, EPP 70, CPU 5–100%, boost enabled. GPU limit unchanged. Prefer the in-game limiter. Optional 60/90/120 FPS caps require RTSS running from C:\Program Files (x86)\RivaTuner Statistics Server. Choose the game EXE (ASCII filename only). Caps persist by EXE name across mode changes. Select the same EXE to restore its prior cap. Newly created profiles may remain. Restore caps and plan and remove newer rules before downgrading. RTSS writes and in-game results remain untested.
+
 ## 6.1.1 · Eco Gaming (AC)
 
 Power modes → Desktop PC → Eco Gaming, tray, AutoShift or /ecogame. Clones Windows Balanced. CPU min/max 5%/100%, idle enabled, boost enabled, EPP 50. Inherits parking, PCIe and display settings. No GPU cap changes. Results vary by hardware and game. Restore the original plan before downgrading to remove the new profile key.
