@@ -16,12 +16,12 @@ using Forms=System.Windows.Forms;
 using Drawing=System.Drawing;
 [assembly:System.Runtime.CompilerServices.InternalsVisibleTo("AutoTests")]
 [assembly:System.Runtime.CompilerServices.InternalsVisibleTo("StudioTests")]
-[assembly:AssemblyInformationalVersion("6.1.1")]
+[assembly:AssemblyInformationalVersion("6.2.0")]
 [assembly:System.Runtime.CompilerServices.InternalsVisibleTo("CenterTests")]
 [assembly:System.Runtime.CompilerServices.InternalsVisibleTo("CompetitiveTests")]
 [assembly:AssemblyTitle("Shift One")]
 [assembly:AssemblyProduct("Shift One")]
-[assembly:AssemblyVersion("6.1.1.0")]
+[assembly:AssemblyVersion("6.2.0.0")]
 partial class Hub{
  Window w;
  Forms.NotifyIcon tray;
@@ -71,7 +71,7 @@ partial class Hub{
   if(saving51)return;
   if(busy){Txt("Note",L.T("请先结束测试，再切换模式。"));return;}
   Reset();try{
-   if(Hertz.Active)UndoRate();string msg=Modes.Run(action);Manual4();Sync();Txt("Note",msg);Poll();
+   if(Hertz.Active)UndoRate();string msg=Modes.Run(action);Manual4();Sync();if(action=="aaa")msg+=Tx("   ·   Gaming → AAA Eco for optional FPS caps.","   ·   可在游戏中心 → 3A 节能设置帧率上限。");Txt("Note",msg);Poll();
    if(!w.IsVisible&&tray!=null)tray.ShowBalloonTip(1400,"Shift One",msg,Forms.ToolTipIcon.Info);
   }catch(Exception e){Sync();Error(e);}
  }
@@ -249,7 +249,7 @@ partial class Hub{
             if(!preview)L.Load();
             bool trayOnly=args.Length==1 && args[0]=="/tray"; if(args.Length>0 && !preview && !trayOnly){
                 string op=args[0].TrimStart('/','-').ToLowerInvariant();
-                if(!Modes.List.Concat(new[]{"back","restore","toggle"}).Contains(op))throw new Exception(L.T("可用参数 /eco70、/office、/ecogame、/game、/toggle、/restore"));
+                if(!Modes.List.Concat(new[]{"back","restore","toggle"}).Contains(op))throw new Exception(L.T("可用参数 /eco70、/office、/ecogame、/aaa、/game、/toggle、/restore"));
                 Toast(Modes.Run(op));return 0;
             }
             if(!preview&&!First4(trayOnly))return 0;

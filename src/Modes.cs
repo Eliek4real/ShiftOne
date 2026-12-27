@@ -6,8 +6,8 @@ using System.Collections.Generic;
 using System.Threading;
 
 class Modes {
- public static readonly string[] List={"office","quiet","game","ecogame","ccd","night","steam","eco70","flex","esports","arena","thermal"};
- static readonly string[] Names={"日常办公","静音办公","游戏高性能","节能游戏","CCD 游戏","极省电下载","下载与解压","挂机 · 70W 目标","弹性节能","竞技增强","游戏本 · 竞技","游戏本 · 控温"};
+ public static readonly string[] List={"office","quiet","game","ecogame","aaa","ccd","night","steam","eco70","flex","esports","arena","thermal"};
+ static readonly string[] Names={"日常办公","静音办公","游戏高性能","节能游戏","3A 节能","CCD 游戏","极省电下载","下载与解压","挂机 · 70W 目标","弹性节能","竞技增强","游戏本 · 竞技","游戏本 · 控温"};
  public static string Title(string k){int i=Array.IndexOf(List,k);if(i<0)throw new Exception(L.T("未知模式"));return Names[i];}
  public static string Root=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
  public static string FileName{get{return Path.Combine(Root,"ShiftOne","profiles.xml");}}
@@ -26,7 +26,7 @@ class Modes {
   return "";
  }
  public string Name(Guid id){var k=Key(id);return L.T(k==""?Power.Name(id):Title(k));}
- public static bool NeedsAC(string k){return k=="ecogame"||k=="esports"||k=="arena"||k=="thermal";}
+ public static bool NeedsAC(string k){return k=="aaa"||k=="ecogame"||k=="esports"||k=="arena"||k=="thermal";}
  public static bool IsEco(string k){return k=="flex"||k=="eco70"||k=="night"||k=="steam"||k=="quiet"||k=="office";}
  public static Modes Load(){
   var s=new Modes();
@@ -86,7 +86,7 @@ class Modes {
  string Change(string op){
   Guid old=Power.Current(),target=Guid.Empty;bool created=false;
   string active=Key(old);
-  if(op=="toggle")op=(active=="game"||active=="ecogame"||active=="ccd"||active=="esports"||active=="arena"||active=="thermal")?favorite:"game";
+  if(op=="toggle")op=(active=="game"||active=="aaa"||active=="ecogame"||active=="ccd"||active=="esports"||active=="arena"||active=="thermal")?favorite:"game";
   if(op=="restore"&&original==Guid.Empty)return L.T("当前没有待恢复的计划。");
   var available=Power.All().Select(p=>p.Id).ToArray();
   if(op=="restore"||op=="back"){
@@ -105,7 +105,7 @@ class Modes {
     if(op=="night"||op=="steam")source=old;
     if(op=="flex"||op=="arena"||op=="thermal")source=available.Contains(Power.Balanced)?Power.Balanced:available.Contains(original)?original:old;
     if(!available.Contains(source))source=old;
-    if(op=="esports"||op=="ecogame"){if(!available.Contains(Power.Balanced))throw new Exception(L.T("缺少平衡计划"));source=Power.Balanced;}
+    if(op=="esports"||op=="aaa"||op=="ecogame"){if(!available.Contains(Power.Balanced))throw new Exception(L.T("缺少平衡计划"));source=Power.Balanced;}
     target=Power.Create(source,op);ids[op]=target;created=true;
    }else if(!Power.Valid(target,op))throw new Exception(L.T("电源副本已被外部修改。请先恢复原计划。"));
   }

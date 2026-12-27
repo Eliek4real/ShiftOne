@@ -38,7 +38,7 @@ class Competitive {
  }
  internal static uint Point(){
   var before=Find(null,0);
-  string label="ShiftOne 6.1.1 "+DateTime.Now.ToString("yyyyMMdd-HHmmss")+" "+Guid.NewGuid().ToString("N").Substring(0,6);
+  string label="ShiftOne 6.2.0 "+DateTime.Now.ToString("yyyyMMdd-HHmmss")+" "+Guid.NewGuid().ToString("N").Substring(0,6);
   using(var restore=new ManagementClass(@"root\default:SystemRestore"))
   using(var args=restore.GetMethodParameters("CreateRestorePoint")){
    args["Description"]=label;args["RestorePointType"]=(uint)12;args["EventType"]=(uint)100;

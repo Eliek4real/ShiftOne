@@ -49,12 +49,15 @@ class Test {
  Modes.Run("ecogame");var eco=Power.id;Check(!Modes.IsEco("ecogame"));
  Modes.Run("toggle");Check(Modes.Load().Key(Power.id)=="quiet");
  Modes.Run("back");Check(Power.id==eco);
+ Modes.Run("aaa");var triple=Power.id;Check(!Modes.IsEco("aaa")&&triple!=eco);
+ Modes.Run("toggle");Check(Modes.Load().Key(Power.id)=="quiet");
+ Modes.Run("back");Check(Power.id==triple);
  foreach(string k in Modes.List){Modes.Run(k);Check(Modes.Load().Key(Power.id)==k);}
- Check(Modes.IsEco("eco70")&&Modes.IsEco("flex"));Modes.Run("back");Check(Modes.Load().Key(Power.id)=="arena");Modes.Run("flex");Power.plugged=false;foreach(string k in new[]{"esports","arena","thermal","ecogame","back"}){bool denied=false;try{Modes.Run(k);}catch{denied=true;}Check(denied&&Modes.Load().Key(Power.id)=="flex");}Power.plugged=true;Modes.Run("quiet");Modes.Run("toggle");Check(Power.id==Power.High);Modes.Run("toggle");Check(Modes.Load().Key(Power.id)=="quiet");
+ Check(Modes.IsEco("eco70")&&Modes.IsEco("flex"));Modes.Run("back");Check(Modes.Load().Key(Power.id)=="arena");Modes.Run("flex");Power.plugged=false;foreach(string k in new[]{"esports","arena","thermal","ecogame","aaa","back"}){bool denied=false;try{Modes.Run(k);}catch{denied=true;}Check(denied&&Modes.Load().Key(Power.id)=="flex");}Power.plugged=true;Modes.Run("quiet");Modes.Run("toggle");Check(Power.id==Power.High);Modes.Run("toggle");Check(Modes.Load().Key(Power.id)=="quiet");
  Modes.Run("restore");Check(Power.id==Power.Saver&&Power.d.Count==4&&Power.d.ContainsKey(old));
  Power.fail=true;try{Modes.Run("office");throw new Exception();}catch(IOException){}
  Check(Power.id==Power.Saver&&Power.d.Count==4&&Modes.Load().original==Guid.Empty&&Modes.Load().favorite=="quiet");
- Console.WriteLine("PASS migration, twelve modes, AC guard, back, toggle, restore, rollback");
+ Console.WriteLine("PASS migration, thirteen modes, AC guard, back, toggle, restore, rollback");
  }
 }
 

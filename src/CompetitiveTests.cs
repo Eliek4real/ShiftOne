@@ -6,6 +6,12 @@ class CompetitiveTests {
  static void Check(bool ok){if(!ok)throw new Exception("Check "+(n+1));n++;}
  static void Main(){
   Check(Competitive.IsIntel("GenuineIntel",2));Check(!Competitive.IsIntel("GenuineIntel",1));Check(!Competitive.IsIntel("AuthenticAMD",2));
+  var aaa=Power.Values("aaa");
+  Check(aaa[Competitive.Epp]==70&&aaa[Power.Max]==100&&aaa[Power.Boost]==1&&!aaa.ContainsKey(Power.Display));
+  Check(Hub.GameRule(new Route{Mode="aaa"}));
+  foreach(bool ac in new[]{true,false})Check(Round.Pick(new[]{new Route{Mode="aaa",File="game"}},new System.Collections.Generic.HashSet<string>{"game"},false,ac)==(ac?"aaa":"blocked"));
+  Check(AaaCap.Valid("game.exe")&&!AaaCap.Valid("Global")&&!AaaCap.Valid("../game.exe")&&!AaaCap.Valid("*.exe"));
+  Check(AaaCap.Next(0,90)==90&&AaaCap.Next(60,120)==60&&AaaCap.Next(144,90)==90);
   var eco=Power.Values("ecogame");
   Check(eco[Power.Max]==100&&eco[Power.Boost]==1&&eco[Competitive.Epp]==50);
   Check(!eco.ContainsKey(Power.ParkMin)&&!eco.ContainsKey(Power.Display)&&!eco.ContainsKey(Power.Aspm));

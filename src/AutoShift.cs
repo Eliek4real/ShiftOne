@@ -257,7 +257,7 @@ partial class Hub {
  Window panel;
  void Panel4(){
   if(panel!=null){panel.Activate();return;}
-  var win=new Window{Title="Shift One 6.1.1   /   AutoShift",Owner=w,Width=Math.Min(875,SystemParameters.WorkArea.Width),Height=Math.Min(682,SystemParameters.WorkArea.Height),WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Tone("#101924"),Foreground=Brushes.White,FontFamily=w.FontFamily};
+  var win=new Window{Title="Shift One 6.2.0   /   AutoShift",Owner=w,Width=Math.Min(875,SystemParameters.WorkArea.Width),Height=Math.Min(682,SystemParameters.WorkArea.Height),WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Tone("#101924"),Foreground=Brushes.White,FontFamily=w.FontFamily};
   panel=win;
   var stack=new StackPanel{Margin=new Thickness(24,16,24,18)};
   win.Content=new ScrollViewer{Background=win.Background,Content=stack,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};

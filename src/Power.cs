@@ -42,9 +42,9 @@ public static class Power {
     }
     public static Dictionary<Guid,uint> Values(string mode){
         // Preserve Balanced core parking, PCIe, sleep and display policies.
-        if(mode=="ecogame")return new Dictionary<Guid,uint>{
+        if(mode=="ecogame"||mode=="aaa")return new Dictionary<Guid,uint>{
             {new Guid("893dee8e-2bef-41e0-89c6-b55d0929964c"),5},
-            {Max,100},{Boost,1},{Competitive.Epp,50},
+            {Max,100},{Boost,1},{Competitive.Epp,mode=="aaa"?70u:50u},
             {new Guid("5d76a2ca-e8c0-402f-a133-2158492d58ad"),0}
         };
         if(mode=="esports")return Competitive.Policy(Competitive.Hybrid);

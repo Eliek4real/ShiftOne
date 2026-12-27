@@ -215,7 +215,7 @@ partial class Hub {
   Action5(row,L.Chinese?"English":"简体中文",()=>{if(!busy)ChangeLanguage(true);});
   Action5(row,Tx("Start at sign-in","开机自启"),()=>{bool active=LoginTask.Active();if(MessageBox.Show(active?Tx("Disable sign-in launch?","关闭开机自启？"):Tx("Launch elevated in tray at sign-in?","登录后以管理员权限启动至托盘？"),"Shift One",MessageBoxButton.YesNo)==MessageBoxResult.Yes){bool now=LoginTask.Toggle();Txt("Note",now?Tx("Enabled","已启用"):Tx("Disabled","已关闭"));}});
   Action5(row,Tx("Rules & hotkey","规则与快捷键"),Panel4);
-  var version=Card5(board5,"SHIFT ONE   /   6.1.1");
+  var version=Card5(board5,"SHIFT ONE   /   6.2.0");
   Text5(version,update5==""?Tx("Check GitHub for the latest stable release. Nothing is installed automatically.","手动查询 GitHub 最新稳定版，不会自动安装。"):update5);
   var actions=Row5(version);Action5(actions,Tx("Check for updates","检查更新"),Check5);Action5(actions,Tx("View releases","所有版本"),()=>Process.Start("https://github.com/Eliek4real/ShiftOne/releases"));
   var logs=Card5(board5,Tx("LOCAL ERRORS","本地错误记录"));
@@ -226,10 +226,10 @@ partial class Hub {
   update5=Tx("Checking…","正在检查…");Open5("Setup5");
   try{
    var v=await Task.Run(()=>{
-    var req=(HttpWebRequest)WebRequest.Create(releases5);req.AllowAutoRedirect=false;req.Timeout=8000;req.UserAgent="ShiftOne/6.1.1";
+    var req=(HttpWebRequest)WebRequest.Create(releases5);req.AllowAutoRedirect=false;req.Timeout=8000;req.UserAgent="ShiftOne/6.2.0";
     using(var r=(HttpWebResponse)req.GetResponse())return Reports5.Tag((r.Headers["Location"]??"").Split('/').Last());
    });
-   update5=Tx("Latest stable release   ","最新稳定版   ")+v+(v>new Version(6,1,1)?Tx("   ·   Upgrade available","   ·   有稳定版可升级"):Tx("   ·   Up to date","   ·   已是最新版本"));
+   update5=Tx("Latest stable release   ","最新稳定版   ")+v+(v>new Version(6,2,0)?Tx("   ·   Upgrade available","   ·   有稳定版可升级"):Tx("   ·   Up to date","   ·   已是最新版本"));
   }catch(Exception ex){Reports5.Log(ex);update5=Tx("Could not check. Open releases to verify.","检查失败，请打开版本页核对。");}
   if(!ending&&current5=="Setup5")Open5("Setup5");
  }
