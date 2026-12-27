@@ -23,6 +23,10 @@ try {
     Invoke-ShiftTest 'AutoTests' @('AutoTests.cs','/r:ShiftOne.exe')
     Invoke-ShiftTest 'StudioTests' @('StudioTests.cs','/r:ShiftOne.exe')
     Invoke-ShiftTest 'CenterTests' @('CenterTests.cs','/r:ShiftOne.exe')
+    Invoke-ShiftTest 'AutoCalcTests' @('AutoCalcTests.cs','/r:ShiftOne.exe')
+    Invoke-ShiftTest 'TuneTests' @('TuneTests.cs','/r:ShiftOne.exe')
+    Invoke-ShiftTest 'MemoryTests' @('MemoryTests.cs','/r:ShiftOne.exe')
+    Invoke-ShiftTest 'CompetitiveTests' @('CompetitiveTests.cs','/r:ShiftOne.exe')
     if ($Hardware) {
         Invoke-ShiftTest 'PolicyTest' @('PolicyTest.cs','/r:ShiftOne.exe')
         & (Join-Path $outDir 'MeterTest.exe') --hardware
