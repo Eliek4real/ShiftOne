@@ -1,5 +1,33 @@
 # Changelog
 
+## 6.1.1 · Eco Gaming (AC)
+
+Power modes → Desktop PC → Eco Gaming, tray, AutoShift or /ecogame. Clones Windows Balanced. CPU min/max 5%/100%, idle enabled, boost enabled, EPP 50. Inherits parking, PCIe and display settings. No GPU cap changes. Results vary by hardware and game. Restore the original plan before downgrading to remove the new profile key.
+
+## 6.1.0 local · Auto calculation
+
+Open Tuning Center → Auto. Uses the separately installed AMD Ryzen Master SDK command-line getters with administrator privileges for CO, live timings and EXPO where supported. Rescan after changing hardware settings. Missing values stay unavailable. Intel voltage offsets remain manual.
+
+CO projections take a two-step trial toward −12. Memory projections round cycle counts up at the next 200 MT/s grid point at least 100 MT/s away, within worksheet bounds. tRCD uses read timing. No assumption of achievable speed. Quick screening checks current settings only. A failure, cancellation or inaccessible event log pauses CO projection. No BIOS writes or guaranteed stability.
+
+## 6.0.0 local · Tuning Center
+
+- NVIDIA per-game worksheet with four scenarios, editable display Hz, optional FPS ceiling and manual Reflex selection. Confirm G-SYNC support separately. The 3 FPS margin is a trial value.
+- Manual AMD group 0 core notes and Intel offset calculator. Steps of 2 CO or 5 mV stop advancing at -12 CO or -50 mV. Optional separate PL trial uses 90% of input limits. No candidate is guaranteed stable. Confirm firmware numbering, platform support and manufacturer limits. Copy notes before exit.
+- DDR4 and DDR5 tRFC1 minimum cycles use user-supplied chip specifications. IC labels are for reference only.
+- Save work before quick checks. One thread per physical core in group 0, 2 seconds each, then four 64 MiB patterns. WHEA queries count up to 100 events and show five newest IDs and times. Check Event Viewer separately if access is denied. No fault attribution or certification.
+- No automatic voltage, BIOS or NVIDIA writes. System restore points cannot undo firmware tuning.
+
+## 5.2.0 local · Memory Lab
+
+Choose DDR4 or DDR5, check firmware data, enter base timing cycles, target MT/s and optional target CL. Compare equal-time cycle counts rounded up. tREFI shows interval only. Read-only estimates. No profile detection, timing readback, BIOS writes or stability testing. Rescanning or exiting clears input.
+
+## 5.1.0 (local)
+
+- Add AC Competitive mode with Intel hybrid scheduling preference and native AMD scheduling.
+- Verify Windows restore point identity before optional combined activation.
+- Compare the current and temporary Competitive plans in Apex. Include 0.1% low and long-frame percentage.
+
 ## 5.0.0
 
 - Add CPU Center, Intel efficiency classes, AMD L3 groups and parked thread counts.

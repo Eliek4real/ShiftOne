@@ -1,5 +1,35 @@
 # Shift One
 
+## 6.1.1 · Eco Gaming (AC)
+
+Power modes → Desktop PC → Eco Gaming, tray, AutoShift or /ecogame. Clones Windows Balanced. CPU min/max 5%/100%, idle enabled, boost enabled, EPP 50. Inherits parking, PCIe and display settings. No GPU cap changes. Results vary by hardware and game. Restore the original plan before downgrading to remove the new profile key.
+
+## 6.1.0 local · Auto calculation
+
+Open Tuning Center → Auto. Uses the separately installed AMD Ryzen Master SDK command-line getters with administrator privileges for CO, live timings and EXPO where supported. Rescan after changing hardware settings. Missing values stay unavailable. Intel voltage offsets remain manual.
+
+CO projections take a two-step trial toward −12. Memory projections round cycle counts up at the next 200 MT/s grid point at least 100 MT/s away, within worksheet bounds. tRCD uses read timing. No assumption of achievable speed. Quick screening checks current settings only. A failure, cancellation or inaccessible event log pauses CO projection. No BIOS writes or guaranteed stability.
+
+## 6.0.0 local · Tuning Center
+
+- NVIDIA per-game worksheet with four scenarios, editable display Hz, optional FPS ceiling and manual Reflex selection. Confirm G-SYNC support separately. The 3 FPS margin is a trial value.
+- Manual AMD group 0 core notes and Intel offset calculator. Steps of 2 CO or 5 mV stop advancing at -12 CO or -50 mV. Optional separate PL trial uses 90% of input limits. No candidate is guaranteed stable. Confirm firmware numbering, platform support and manufacturer limits. Copy notes before exit.
+- DDR4 and DDR5 tRFC1 minimum cycles use user-supplied chip specifications. IC labels are for reference only.
+- Save work before quick checks. One thread per physical core in group 0, 2 seconds each, then four 64 MiB patterns. WHEA queries count up to 100 events and show five newest IDs and times. Check Event Viewer separately if access is denied. No fault attribution or certification.
+- No automatic voltage, BIOS or NVIDIA writes. System restore points cannot undo firmware tuning.
+
+## 5.2.0 local · Memory Lab
+
+Choose DDR4 or DDR5, check firmware data, enter base timing cycles, target MT/s and optional target CL. Compare equal-time cycle counts rounded up. tREFI shows interval only. Read-only estimates. No profile detection, timing readback, BIOS writes or stability testing. Rescanning or exiting clears input.
+
+## 5.1.0 · Local build · Windows x64
+
+Exit the old version and disable its sign-in task before moving executables. Run ShiftOne.exe with administrator rights. The GitHub link below points to the public release.
+
+- Open Optimize on AC power. Competitive copies Windows Balanced and changes AC settings only. CPU max 100%, boost policy 2, energy preference 0 and PCIe link savings off can increase heat and power. Intel CPUs with multiple efficiency classes prefer P-cores for long threads and retain E-cores. Other CPUs including AMD X3D keep Windows scheduling and Balanced parking.
+- To compare first, start Apex in the firing range on your usual plan, stop automatic sessions and choose Start Apex A/B with PresentMon available. Return within 12 seconds. Repeat the same scene and cap for two 60-second captures separated by 8 seconds. The temporary plan is reverted after testing. Compare frame times across repeated runs.
+- Restore point + apply requires a newly verified Windows point. If verification fails check System protection. Apply only, rules and temporary tests do not create points. Create restore point is also available separately. To revert a plan use Previous plan. Before downgrading remove Competitive rules and restore your original plan.
+
 ## 5.0.0 · CPU Center and Gaming
 
 [Windows x64 release](https://github.com/Eliek4real/ShiftOne/releases/latest) · .NET Framework 4.8
